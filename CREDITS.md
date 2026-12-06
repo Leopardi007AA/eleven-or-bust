@@ -1,11 +1,22 @@
 # Credits
 
-## Codice
+## Code
 
-Codice del prototipo e struttura del progetto: team Eleven or Bust.
+Prototype code and project structure: Eleven or Bust team.
 
-## Asset
+## Art
 
-Il prototipo MVP attuale usa forme e colori disegnati proceduralmente da Godot e non include asset esterni.
+Pixel-art assets created for this project with AI image generation under team authorization.
+Palette: custom warm arcade palette documented in `assets/art/palette.txt`.
 
-Aggiungere qui font, immagini, musica, effetti sonori, librerie o snippet esterni prima della pubblicazione.
+## Audio
+
+Music loops and sound effects created for this project with AI audio generation under team authorization.
+
+## Tools
+
+Godot, Piskel, sfxr, BeepBox.
+
+## License
+
+Project code is distributed under the MIT License. See `LICENSE`.
