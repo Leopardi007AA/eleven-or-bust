@@ -10,8 +10,9 @@ Arcade a round per The MFG Gambler's Jam. Scegli la manopola, raccogli monete, e
 - **A/D o frecce nella schermata di puntata**: scegli la manopola
 - **Enter**: conferma / continua
 - **R**: ricomincia
-- **M**: muto (placeholder per il sistema audio)
-- **Esc**: pausa
+- **M**: muto (predisposto per il sistema audio)
+- **Esc**: pausa / riprendi
+- **F1**: riduci il tremolio dello schermo
 
 La manopola aumenta il valore delle monete, il numero dei dadi e la velocità dei dadi. Il round 11 è sempre impostato su 11.
 
@@ -25,9 +26,19 @@ Il prototipo usa grafica procedurale temporanea, così il codice può essere pro
 
 ## Stato
 
-Implementato: menu, movimento nell’arena, monete, dadi rimbalzanti, timer da 25 secondi, tasca, banca, cash-out, colpi e BUST, manopola 1–11, 11 round, vittoria/sconfitta e controlli base.
+Implementato: menu, movimento nell’arena, monete, dadi rimbalzanti, timer da 25 secondi, tasca, banca, cash-out, colpi e BUST, manopola 1–11, 11 round, vittoria/sconfitta, pausa, tremolio riducibile, flash e hit-stop dei colpi, testi fluttuanti e classifica locale persistente.
 
-Da completare: asset finali, audio, effetti visivi avanzati, opzioni volume/tremolio, playtest, bilanciamento ed export web.
+Da completare: asset finali, audio, opzioni volume, cabinato a stadi, playtest, bilanciamento finale e pubblicazione su itch.io.
+
+## Export Web
+
+Il preset `Web` è incluso in `export_presets.cfg`. Con Godot 4.7 o successivo:
+
+```bash
+godot --headless --path . --export-release Web build/index.html
+```
+
+Per creare lo ZIP da caricare su itch.io, comprimi il contenuto di `build/` direttamente, lasciando `index.html` nella radice dell’archivio.
 
 ## Licenza
 
