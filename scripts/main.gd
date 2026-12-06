@@ -22,6 +22,13 @@ var player := Vector2(180, 290)
 var dash_time := 0.0
 var dash_cooldown := 0.0
 var muted := false
+var paused := false
+var reduce_shake := false
+var shake_amount := 0.0
+var hit_flash := 0.0
+var hit_stop := 0.0
+var floating_texts: Array[Dictionary] = []
+var high_scores: Array[int] = []
 var status_text := ""
 var status_time := 0.0
 var coins: Array[Vector2] = []
@@ -30,13 +37,19 @@ var rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
     rng.randomize()
+    high_scores = _load_scores()
     queue_redraw()
 
 func _process(delta: float) -> void:
     if status_time > 0.0:
         status_time -= delta
-    if game_state == "round":
-        _update_round(delta)
+    var effect_delta := delta if hit_stop <= 0.0 else 0.0
+    hit_stop = maxf(0.0, hit_stop - delta)
+    hit_flash = maxf(0.0, hit_flash - delta * 3.0)
+    shake_amount = maxf(0.0, shake_amount - delta * 24.0)
+    _update_floating_texts(delta)
+    if game_state == "round" and not paused:
+        _update_round(effect_delta)
     elif game_state == "result":
         pass
     queue_redraw()
@@ -74,7 +87,9 @@ func _unhandled_input(event: InputEvent) -> void:
                 muted = not muted
             KEY_ESCAPE:
                 if game_state == "round":
-                    get_tree().paused = not get_tree().paused
+                    paused = not paused
+            KEY_F1:
+                reduce_shake = not reduce_shake
 
 func _start_game() -> void:
     round_number = 1
@@ -86,7 +101,7 @@ func _start_game() -> void:
     status_time = 3.0
 
 func _reset_to_menu() -> void:
-    get_tree().paused = false
+    paused = false
     game_state = "menu"
     round_number = 0
     bank = 0
@@ -171,6 +186,7 @@ func _collect_coins() -> void:
         if player.distance_to(coins[i]) < PLAYER_RADIUS + 10.0:
             coins.remove_at(i)
             pocket += COIN_VALUE * round_knob
+            _add_floating_text(player, "+%d" % (COIN_VALUE * round_knob), Color("fbbf24"))
             status_text = "+%d nella tasca" % (COIN_VALUE * round_knob)
             status_time = 0.5
 
@@ -182,6 +198,10 @@ func _check_dice_hits() -> void:
             hits += 1
             pocket = 0
             player = Vector2(180, 290)
+            hit_flash = 1.0
+            hit_stop = 0.10
+            shake_amount = 12.0 if not reduce_shake else 3.0
+            _add_floating_text(player, "- TASCA", Color("fb7185"))
             status_text = "COLPITO! Tasca persa (%d/3)" % hits
             status_time = 1.0
             if hits >= 3:
@@ -195,6 +215,8 @@ func _update_cashout(delta: float) -> void:
         cashout_progress = minf(CASHOUT_TIME, cashout_progress + delta)
         if cashout_progress >= CASHOUT_TIME:
             bank += pocket
+            _add_floating_text(cashout_pad.position + Vector2(20, 0), "+%d BANCA" % pocket, Color("86efac"))
+            shake_amount = 5.0 if not reduce_shake else 1.0
             status_text = "INCASSATO! Banca: %d" % bank
             status_time = 1.2
             pocket = 0
@@ -216,6 +238,7 @@ func _finish_round(bust: bool) -> void:
 func _next_round_or_finish() -> void:
     if round_number >= MAX_ROUNDS:
         game_state = "victory" if bank >= _required_bank() else "defeat"
+        _save_score(bank)
         status_text = ""
         return
     round_number += 1
@@ -227,11 +250,50 @@ func _next_round_or_finish() -> void:
 func _required_bank() -> int:
     return 250
 
+func _add_floating_text(position: Vector2, text: String, color: Color) -> void:
+    floating_texts.append({"position": position, "text": text, "color": color, "time": 1.0})
+
+func _update_floating_texts(delta: float) -> void:
+    for i in range(floating_texts.size() - 1, -1, -1):
+        var item: Dictionary = floating_texts[i]
+        item["time"] = float(item["time"]) - delta
+        item["position"] = item["position"] + Vector2(0, -24.0 * delta)
+        floating_texts[i] = item
+        if float(item["time"]) <= 0.0:
+            floating_texts.remove_at(i)
+
+func _save_score(score: int) -> void:
+    high_scores.append(score)
+    high_scores.sort()
+    high_scores.reverse()
+    if high_scores.size() > 5:
+        high_scores.resize(5)
+    var file := FileAccess.open("user://scores.json", FileAccess.WRITE)
+    if file:
+        file.store_string(JSON.stringify(high_scores))
+
+func _load_scores() -> Array[int]:
+    if not FileAccess.file_exists("user://scores.json"):
+        return []
+    var file := FileAccess.open("user://scores.json", FileAccess.READ)
+    if not file:
+        return []
+    var parsed = JSON.parse_string(file.get_as_text())
+    var result: Array[int] = []
+    if parsed is Array:
+        for value in parsed:
+            result.append(int(value))
+    return result
+
 func _random_arena_position() -> Vector2:
     return Vector2(rng.randf_range(ARENA.position.x + 30.0, ARENA.end.x - 30.0), rng.randf_range(ARENA.position.y + 30.0, ARENA.end.y - 30.0))
 
 func _draw() -> void:
     draw_rect(Rect2(0, 0, 960, 540), Color("111322"))
+    var visual_shake := Vector2.ZERO
+    if shake_amount > 0.0:
+        visual_shake = Vector2(rng.randf_range(-shake_amount, shake_amount), rng.randf_range(-shake_amount, shake_amount))
+    draw_set_transform(visual_shake)
     if game_state == "menu":
         _draw_menu()
     elif game_state == "bet":
@@ -245,12 +307,23 @@ func _draw() -> void:
         _draw_center_panel("ELEVEN!", "Banca finale: %d   Premi R per ricominciare" % bank)
     elif game_state == "defeat":
         _draw_center_panel("BUST", "Servivano %d in banca, hai %d   Premi R per ricominciare" % [_required_bank(), bank])
+    for item in floating_texts:
+        _draw_text(item["position"], item["text"], 16, item["color"])
+    draw_set_transform(Vector2.ZERO)
+    if hit_flash > 0.0:
+        draw_rect(Rect2(0, 0, 960, 540), Color(1.0, 0.2, 0.25, hit_flash * 0.18), true)
 
 func _draw_menu() -> void:
     _draw_text(Vector2(250, 170), "ELEVEN OR BUST", 42, Color("ffd166"))
     _draw_text(Vector2(280, 225), "La tua difficoltà è la tua scommessa", 20, Color("e5e7eb"))
     _draw_text(Vector2(300, 310), "ENTER / SPAZIO  Inizia", 24, Color("7dd3fc"))
     _draw_text(Vector2(290, 365), "WASD / FRECCE per muovere", 16, Color("94a3b8"))
+    _draw_text(Vector2(290, 405), "F1: riduci tremolio   M: muto", 16, Color("94a3b8"))
+    if high_scores.size() > 0:
+        var score_text := ""
+        for score in high_scores:
+            score_text += str(score) + "  "
+        _draw_text(Vector2(48, 470), "MIGLIORI BANCHE: " + score_text, 16, Color("86efac"))
 
 func _draw_bet() -> void:
     _draw_text(Vector2(48, 48), "ROUND %d / %d" % [round_number, MAX_ROUNDS], 22, Color("e5e7eb"))
@@ -293,6 +366,11 @@ func _draw_round() -> void:
     _draw_text(Vector2(52, 510), "WASD/Frecce muovi   SPAZIO scatto   tieni E per incassare   ESC pausa   R ricomincia   M muto", 15, Color("94a3b8"))
     if status_time > 0.0:
         _draw_text(Vector2(250, 88), status_text, 18, Color("fef08a"))
+    if paused:
+        draw_rect(Rect2(250, 185, 460, 150), Color(0.06, 0.08, 0.14, 0.94), true)
+        draw_rect(Rect2(250, 185, 460, 150), Color("fbbf24"), false, 3.0)
+        _draw_text(Vector2(405, 250), "PAUSA", 36, Color("ffd166"))
+        _draw_text(Vector2(300, 295), "Premi ESC per riprendere", 18, Color("e2e8f0"))
 
 func _draw_center_panel(title: String, subtitle: String) -> void:
     draw_rect(Rect2(160, 135, 640, 270), Color("1e293b"), true)
