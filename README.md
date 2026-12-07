@@ -22,13 +22,13 @@ La manopola aumenta il valore delle monete, il numero dei dadi e la velocità de
 2. Apri `project.godot` in Godot.
 3. Avvia il progetto con **Run Project**.
 
-Il prototipo usa grafica procedurale temporanea, così il codice può essere provato anche prima della consegna degli asset artistici e audio.
+Il progetto include asset artistici e audio nella cartella `assets/`, con sorgenti e manifest nella cartella `source/`.
 
 ## Stato
 
 Implementato: menu, movimento nell’arena, monete, dadi rimbalzanti, timer da 25 secondi, tasca, banca, cash-out, colpi e BUST, manopola 1–11, 11 round, vittoria/sconfitta, pausa, tremolio riducibile, flash e hit-stop dei colpi, testi fluttuanti e classifica locale persistente.
 
-Da completare: asset finali, audio, opzioni volume, cabinato a stadi, playtest, bilanciamento finale e pubblicazione su itch.io.
+Da completare: playtest, bilanciamento finale, screenshot/GIF e pubblicazione su itch.io.
 
 ## Export Web
 
