@@ -1,0 +1,18 @@
+# Eleven or Bust palette — warm arcade, maximum 16 colors
+# dark navy floor/background
+#111322
+#1f2937
+#242a42
+#475569
+#e5e7eb
+#fef3c7
+#ffd166
+#fbbf24
+#f97316
+#ef4444
+#7f1d1d
+#60a5fa
+#bfdbfe
+#86efac
+#14532d
+#22d3ee
