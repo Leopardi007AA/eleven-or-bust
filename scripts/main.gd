@@ -7,6 +7,23 @@ const CASHOUT_TIME := 1.5
 const MAX_ROUNDS := 11
 const COIN_VALUE := 5
 const FONT_SIZE := 20
+const PLAYER_IDLE_TEX = preload("res://assets/art/player_idle.png")
+const COIN_TEX = preload("res://assets/art/coin.png")
+const DIE_TEX = preload("res://assets/art/die.png")
+const CASHOUT_TEX = preload("res://assets/art/cashout_pad.png")
+const DIAL_TEX = preload("res://assets/art/dial_base.png")
+const NEEDLE_TEX = preload("res://assets/art/dial_needle.png")
+const FLOOR_TEX = preload("res://assets/art/floor.png")
+const CASHOUT_BAR_TEX = preload("res://assets/art/cashout_bar.png")
+const HIT_FULL_TEX = preload("res://assets/art/hit_full.png")
+const HIT_EMPTY_TEX = preload("res://assets/art/hit_empty.png")
+const BEZEL_0 = preload("res://assets/art/bezel_0.png")
+const BEZEL_1 = preload("res://assets/art/bezel_1.png")
+const BEZEL_2 = preload("res://assets/art/bezel_2.png")
+const BEZEL_3 = preload("res://assets/art/bezel_3.png")
+const MUSIC_CALM = preload("res://assets/audio/music/music_calm.wav")
+const MUSIC_MID = preload("res://assets/audio/music/music_mid.wav")
+const MUSIC_LOUD = preload("res://assets/audio/music/music_loud.wav")
 
 var game_state := "menu"
 var round_number := 0
@@ -34,10 +51,17 @@ var status_time := 0.0
 var coins: Array[Vector2] = []
 var dice: Array[Dictionary] = []
 var rng := RandomNumberGenerator.new()
+var sfx_player := AudioStreamPlayer.new()
+var music_player := AudioStreamPlayer.new()
 
 func _ready() -> void:
     rng.randomize()
     high_scores = _load_scores()
+    add_child(sfx_player)
+    add_child(music_player)
+    music_player.stream = MUSIC_CALM
+    music_player.volume_db = -10.0
+    music_player.play()
     queue_redraw()
 
 func _process(delta: float) -> void:
@@ -85,6 +109,8 @@ func _unhandled_input(event: InputEvent) -> void:
                 _reset_to_menu()
             KEY_M:
                 muted = not muted
+                sfx_player.volume_db = -80.0 if muted else 0.0
+                music_player.volume_db = -80.0 if muted else -10.0
             KEY_ESCAPE:
                 if game_state == "round":
                     paused = not paused
@@ -127,6 +153,9 @@ func _confirm_bet() -> void:
         var speed := 90.0 + round_knob * 8.0
         dice.append({"position": _random_arena_position(), "velocity": Vector2.from_angle(angle) * speed, "radius": 15.0})
     game_state = "round"
+    music_player.stream = MUSIC_CALM if round_knob <= 3 else (MUSIC_MID if round_knob <= 7 else MUSIC_LOUD)
+    music_player.play()
+    _play_sfx("res://assets/audio/sfx/round_start.wav")
     status_text = "Raccogli monete, incassa sulla pedana CASH-OUT"
     status_time = 3.0
 
@@ -164,6 +193,7 @@ func _dash() -> void:
         return
     dash_time = 0.16
     dash_cooldown = 1.2
+    _play_sfx("res://assets/audio/sfx/dash.wav")
     status_text = "SCATTO!"
     status_time = 0.35
 
@@ -187,6 +217,7 @@ func _collect_coins() -> void:
             coins.remove_at(i)
             pocket += COIN_VALUE * round_knob
             _add_floating_text(player, "+%d" % (COIN_VALUE * round_knob), Color("fbbf24"))
+            _play_sfx("res://assets/audio/sfx/coin.wav")
             status_text = "+%d nella tasca" % (COIN_VALUE * round_knob)
             status_time = 0.5
 
@@ -201,6 +232,7 @@ func _check_dice_hits() -> void:
             hit_flash = 1.0
             hit_stop = 0.10
             shake_amount = 12.0 if not reduce_shake else 3.0
+            _play_sfx("res://assets/audio/sfx/hit.wav")
             _add_floating_text(player, "- TASCA", Color("fb7185"))
             status_text = "COLPITO! Tasca persa (%d/3)" % hits
             status_time = 1.0
@@ -217,6 +249,7 @@ func _update_cashout(delta: float) -> void:
             bank += pocket
             _add_floating_text(cashout_pad.position + Vector2(20, 0), "+%d BANCA" % pocket, Color("86efac"))
             shake_amount = 5.0 if not reduce_shake else 1.0
+            _play_sfx("res://assets/audio/sfx/cashout_ok.wav")
             status_text = "INCASSATO! Banca: %d" % bank
             status_time = 1.2
             pocket = 0
@@ -230,6 +263,7 @@ func _finish_round(bust: bool) -> void:
     pocket = 0
     game_state = "result"
     if bust:
+        _play_sfx("res://assets/audio/sfx/bust.wav")
         status_text = "BUST! Round %d perso" % round_number
     else:
         status_text = "Tempo! Round %d concluso" % round_number
@@ -238,6 +272,7 @@ func _finish_round(bust: bool) -> void:
 func _next_round_or_finish() -> void:
     if round_number >= MAX_ROUNDS:
         game_state = "victory" if bank >= _required_bank() else "defeat"
+        _play_sfx("res://assets/audio/sfx/win_jingle.wav" if game_state == "victory" else "res://assets/audio/sfx/explosion.wav")
         _save_score(bank)
         status_text = ""
         return
@@ -249,6 +284,12 @@ func _next_round_or_finish() -> void:
 
 func _required_bank() -> int:
     return 250
+
+func _play_sfx(path: String) -> void:
+    var stream = load(path)
+    if stream:
+        sfx_player.stream = stream
+        sfx_player.play()
 
 func _add_floating_text(position: Vector2, text: String, color: Color) -> void:
     floating_texts.append({"position": position, "text": text, "color": color, "time": 1.0})
@@ -314,6 +355,7 @@ func _draw() -> void:
         draw_rect(Rect2(0, 0, 960, 540), Color(1.0, 0.2, 0.25, hit_flash * 0.18), true)
 
 func _draw_menu() -> void:
+    draw_texture_rect(PLAYER_IDLE_TEX, Rect2(218, 145, 32, 32), false)
     _draw_text(Vector2(250, 170), "ELEVEN OR BUST", 42, Color("ffd166"))
     _draw_text(Vector2(280, 225), "La tua difficoltà è la tua scommessa", 20, Color("e5e7eb"))
     _draw_text(Vector2(300, 310), "ENTER / SPAZIO  Inizia", 24, Color("7dd3fc"))
@@ -329,10 +371,11 @@ func _draw_bet() -> void:
     _draw_text(Vector2(48, 48), "ROUND %d / %d" % [round_number, MAX_ROUNDS], 22, Color("e5e7eb"))
     _draw_text(Vector2(48, 88), "Scegli la manopola: %02d" % knob, 30, Color("ffd166"))
     var center := Vector2(480, 285)
-    draw_circle(center, 108, Color("242a42"))
-    draw_arc(center, 108, -PI * 0.75, PI * 0.75, 64, Color("475569"), 12.0)
+    draw_texture_rect(DIAL_TEX, Rect2(center - Vector2(108,108), Vector2(216,216)), false)
     var angle := lerpf(-PI * 0.75, PI * 0.75, float(knob - 1) / 10.0)
-    draw_line(center, center + Vector2.from_angle(angle) * 88.0, Color("f97316"), 10.0)
+    draw_set_transform(center, angle, Vector2.ONE)
+    draw_texture_rect(NEEDLE_TEX, Rect2(-16, -4, 32, 8), false)
+    draw_set_transform(Vector2.ZERO)
     draw_circle(center, 18, Color("ffd166"))
     _draw_text(center + Vector2(-18, 8), str(knob), 28, Color("111322"))
     _draw_text(Vector2(310, 455), "A/D o frecce   ENTER conferma", 20, Color("7dd3fc"))
@@ -340,29 +383,30 @@ func _draw_bet() -> void:
         _draw_text(Vector2(360, 130), "ROUND 11: manopola bloccata su 11", 18, Color("fb7185"))
 
 func _draw_round() -> void:
+    var bezel = BEZEL_0 if round_knob <= 5 else (BEZEL_1 if round_knob <= 7 else (BEZEL_2 if round_knob <= 9 else BEZEL_3))
+    draw_texture_rect(bezel, Rect2(0, 0, 960, 540), false)
     _draw_text(Vector2(32, 34), "ROUND %d/%d" % [round_number, MAX_ROUNDS], 22, Color("e5e7eb"))
     _draw_text(Vector2(190, 34), "MANOPOLA %d" % round_knob, 22, Color("ffd166"))
     _draw_text(Vector2(380, 34), "TEMPO %02d" % ceili(round_time), 22, Color("7dd3fc"))
     _draw_text(Vector2(580, 34), "TASCA %d" % pocket, 22, Color("fbbf24"))
     _draw_text(Vector2(760, 34), "BANCA %d" % bank, 22, Color("86efac"))
+    for i in range(3):
+        draw_texture_rect(HIT_FULL_TEX if i < hits else HIT_EMPTY_TEX, Rect2(700 + i * 12, 52, 8, 8), false)
     draw_rect(ARENA, Color("1f2937"), true)
+    for tx in range(int(ARENA.position.x), int(ARENA.end.x), 16):
+        for ty in range(int(ARENA.position.y), int(ARENA.end.y), 16):
+            draw_texture_rect(FLOOR_TEX, Rect2(tx, ty, 16, 16), false)
     draw_rect(ARENA, Color("64748b"), false, 4.0)
-    draw_rect(cashout_pad, Color("14532d"), true)
-    draw_rect(cashout_pad, Color("86efac"), false, 3.0)
+    draw_texture_rect(CASHOUT_TEX, cashout_pad, false)
     _draw_text(cashout_pad.position + Vector2(8, 24), "CASH-OUT", 16, Color("bbf7d0"))
     if cashout_progress > 0.0:
-        draw_rect(Rect2(cashout_pad.position + Vector2(8, 34), Vector2(96 * cashout_progress / CASHOUT_TIME, 9)), Color("facc15"), true)
+        draw_texture_rect(CASHOUT_BAR_TEX, Rect2(cashout_pad.position + Vector2(8, 34), Vector2(96 * cashout_progress / CASHOUT_TIME, 6)), false)
     for coin in coins:
-        draw_circle(coin, 9.0, Color("fbbf24"))
-        draw_circle(coin, 4.0, Color("fef3c7"))
+        draw_texture_rect_region(COIN_TEX, Rect2(coin - Vector2(4,4), Vector2(8,8)), Rect2(0,0,8,8))
     for die in dice:
         var pos: Vector2 = die["position"]
-        draw_circle(pos, 15.0, Color("f87171"))
-        draw_circle(pos, 4.0, Color("7f1d1d"))
-        draw_circle(pos + Vector2(-5, -5), 2.5, Color("fee2e2"))
-        draw_circle(pos + Vector2(5, 5), 2.5, Color("fee2e2"))
-    draw_circle(player, PLAYER_RADIUS, Color("60a5fa"))
-    draw_circle(player, PLAYER_RADIUS - 5.0, Color("bfdbfe"))
+        draw_texture_rect(DIE_TEX, Rect2(pos - Vector2(12,12), Vector2(24,24)), false)
+    draw_texture_rect(PLAYER_IDLE_TEX, Rect2(player - Vector2(16,16), Vector2(32,32)), false)
     _draw_text(Vector2(52, 510), "WASD/Frecce muovi   SPAZIO scatto   tieni E per incassare   ESC pausa   R ricomincia   M muto", 15, Color("94a3b8"))
     if status_time > 0.0:
         _draw_text(Vector2(250, 88), status_text, 18, Color("fef08a"))
