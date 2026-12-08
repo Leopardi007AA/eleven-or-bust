@@ -1,0 +1,65 @@
+TITLE
+ELEVEN OR BUST
+The House always wins... unless you cash out.
+
+HOUSE_ROUND_LOW
+Easy money. Keep your eyes open.
+The House is feeling generous.
+A small bet. A smaller chance.
+
+HOUSE_ROUND_MID
+Now the cabinet is warming up.
+Risk looks good on you.
+Turn it up. Don't get greedy.
+
+HOUSE_ROUND_HIGH
+Welcome to the loud end of luck.
+Eleven is waiting.
+The House hears those dice laughing.
+
+HOUSE_HIT
+That one is going on your tab.
+Pocket empty. Pride intact?
+The dice have opinions.
+Not your best roll.
+
+HOUSE_CASHOUT
+Safe in the bank. Smart.
+Cash out before the House blinks.
+A clean hand pays.
+
+HOUSE_BUST
+BUST. The House collects.
+Too hot, too fast.
+Your luck just walked out.
+
+HOUSE_WIN
+ELEVEN! You beat the House.
+A very expensive miracle.
+
+HOUSE_LOSE
+The House keeps the lights on.
+The cabinet wins this one.
+
+TUTORIAL
+Move with WASD or the arrow keys.
+Collect coins, then hold E on CASH-OUT.
+Avoid dice, survive 11 rounds, beat the debt.
+
+ITCH_PITCH
+Turn the dial, risk your coins, and outrun the dice before the arcade tears itself apart.
+
+ITCH_HOW_TO_PLAY
+Choose a dial value before each round.
+Collect coins, then hold E on CASH-OUT to bank them.
+Avoid dice, dash with Space, and survive all 11 rounds.
+
+ITCH_CONTROLS
+WASD / arrows move | Space dash | hold E cash-out | Esc pause | R restart | M mute
+
+ITCH_TAGS
+arcade, pixel art, 2D, singleplayer, Godot, jame gam
+
+ITCH_DECLARATION
+Made during the jam by the Eleven or Bust team.
+Repository: https://github.com/Leopardi007AA/eleven-or-bust
