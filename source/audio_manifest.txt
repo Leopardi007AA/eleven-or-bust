@@ -1,0 +1,12 @@
+SFX manifest
+coin.wav — coin pickup
+hit.wav — die hit
+ dash.wav — dash
+cashout_loop.wav — cash-out hold loop
+cashout_ok.wav — cash-out success
+dial_tick.wav — dial tick
+round_start.wav — round start
+bust.wav — round lost
+win_jingle.wav — final victory
+explosion.wav — cabinet burst
+ui_select.wav — menu and button select
