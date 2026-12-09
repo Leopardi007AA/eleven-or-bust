@@ -1,0 +1,12 @@
+Round,Manopola,Valore moneta,N dadi,Velocità dadi %,Tremolio,Velocità musica,Stadio cabinato,Debito,Note playtest
+1,1,x1,2,100,nessuno,1.00,integro,0,baseline guida
+2,2,x2,3,108,nessuno,1.03,integro,20,baseline guida
+3,3,x3,3,116,leggero,1.06,integro,45,baseline guida
+4,4,x4,4,124,leggero,1.09,integro,75,baseline guida
+5,5,x5,4,132,leggero,1.12,integro,110,baseline guida
+6,6,x6,5,140,medio,1.15,crepe,150,baseline guida
+7,7,x7,5,148,medio,1.18,crepe,195,baseline guida
+8,8,x8,6,156,medio,1.21,crepe,245,baseline guida
+9,9,x9,6,164,forte,1.24,allentato,300,baseline guida
+10,10,x10,7,172,forte,1.27,allentato,360,baseline guida
+11,11,x11,7,180,FOLLE,1.30,a pezzi,430,baseline; da validare con 5 partite
