@@ -1,0 +1,7 @@
+Eleven or Bust music sources
+
+music_calm.wav — generated instrumental loop, 140 BPM, A minor, 16 seconds
+music_mid.wav — generated instrumental loop, 140 BPM, A minor, 16 seconds
+music_loud.wav — generated instrumental loop, 140 BPM, A minor, 16 seconds
+
+The final WAV files are stored in assets/audio/music/.
