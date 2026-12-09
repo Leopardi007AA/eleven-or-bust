@@ -13,6 +13,8 @@ Arcade a round per The MFG Gambler's Jam. Scegli la manopola, raccogli monete, e
 - **M**: muto (predisposto per il sistema audio)
 - **Esc**: pausa / riprendi
 - **F1**: riduci il tremolio dello schermo
+- **O**: apri le opzioni audio dal menu
+- **Rotella/trascinamento**: controlla la manopola nella schermata di puntata
 
 La manopola aumenta il valore delle monete, il numero dei dadi e la velocità dei dadi. Il round 11 è sempre impostato su 11.
 
@@ -22,13 +24,13 @@ La manopola aumenta il valore delle monete, il numero dei dadi e la velocità de
 2. Apri `project.godot` in Godot.
 3. Avvia il progetto con **Run Project**.
 
-Il progetto include asset artistici e audio nella cartella `assets/`, con sorgenti e manifest nella cartella `source/`.
+Il progetto include asset artistici e audio nella cartella `assets/`, con sorgenti, manifest e bilanciamento nella cartella `source/`. Le opzioni salvano separatamente volume musica, volume effetti e muto.
 
 ## Stato
 
 Implementato: menu, movimento nell’arena, monete, dadi rimbalzanti, timer da 25 secondi, tasca, banca, cash-out, colpi e BUST, manopola 1–11, 11 round, vittoria/sconfitta, pausa, tremolio riducibile, flash e hit-stop dei colpi, testi fluttuanti e classifica locale persistente.
 
-Da completare: playtest, bilanciamento finale, screenshot/GIF e pubblicazione su itch.io.
+Da completare: cinque partite di playtest reale per sostituire le note baseline, screenshot/GIF e pubblicazione su itch.io.
 
 ## Export Web
 
