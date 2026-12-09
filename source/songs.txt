@@ -1,7 +1,8 @@
 Eleven or Bust music sources
 
-music_calm.wav — generated instrumental loop, 140 BPM, A minor, 16 seconds
-music_mid.wav — generated instrumental loop, 140 BPM, A minor, 16 seconds
-music_loud.wav — generated instrumental loop, 140 BPM, A minor, 16 seconds
+music_calm.wav — 140 BPM, A minor, 16 seconds
+music_mid.wav — 140 BPM, A minor, 16 seconds
+music_loud.wav — 140 BPM, A minor, 16 seconds
 
+BeepBox URLs: unavailable. These three loops were generated outside BeepBox, so no truthful BeepBox URL exists for them.
 The final WAV files are stored in assets/audio/music/.
