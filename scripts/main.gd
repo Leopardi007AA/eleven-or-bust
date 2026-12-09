@@ -24,6 +24,13 @@ const BEZEL_3 = preload("res://assets/art/bezel_3.png")
 const MUSIC_CALM = preload("res://assets/audio/music/music_calm.wav")
 const MUSIC_MID = preload("res://assets/audio/music/music_mid.wav")
 const MUSIC_LOUD = preload("res://assets/audio/music/music_loud.wav")
+const PLAYER_RUN_TEX = preload("res://assets/art/player_run.png")
+const PLAYER_HURT_TEX = preload("res://assets/art/player_hurt.png")
+const BG_WIN_TEX = preload("res://assets/art/bg_win.png")
+const BG_LOSE_TEX = preload("res://assets/art/bg_lose.png")
+const CONFETTI_TEX = preload("res://assets/art/confetti.png")
+const SHARDS_TEX = preload("res://assets/art/shards.png")
+const PIXEL_FONT = preload("res://assets/fonts/PressStart2P-Regular.ttf")
 
 var game_state := "menu"
 var round_number := 0
@@ -53,14 +60,27 @@ var dice: Array[Dictionary] = []
 var rng := RandomNumberGenerator.new()
 var sfx_player := AudioStreamPlayer.new()
 var music_player := AudioStreamPlayer.new()
+var text_lines: Dictionary = {}
+var balance_rows: Array[Dictionary] = []
+var music_volume := 0.65
+var sfx_volume := 0.80
+var option_cursor := 0
+var dial_dragging := false
+var anim_time := 0.0
+var particles: Array[Dictionary] = []
+var explosion_time := 0.0
+var cashout_looping := false
 
 func _ready() -> void:
     rng.randomize()
+    text_lines = _load_texts()
+    balance_rows = _load_balance()
+    _load_settings()
     high_scores = _load_scores()
     add_child(sfx_player)
     add_child(music_player)
     music_player.stream = MUSIC_CALM
-    music_player.volume_db = -10.0
+    music_player.volume_db = linear_to_db(music_volume)
     music_player.play()
     queue_redraw()
 
@@ -71,7 +91,10 @@ func _process(delta: float) -> void:
     hit_stop = maxf(0.0, hit_stop - delta)
     hit_flash = maxf(0.0, hit_flash - delta * 3.0)
     shake_amount = maxf(0.0, shake_amount - delta * 24.0)
+    anim_time += delta
     _update_floating_texts(delta)
+    _update_particles(delta)
+    explosion_time = maxf(0.0, explosion_time - delta)
     if game_state == "round" and not paused:
         _update_round(effect_delta)
     elif game_state == "result":
@@ -79,12 +102,30 @@ func _process(delta: float) -> void:
     queue_redraw()
 
 func _unhandled_input(event: InputEvent) -> void:
+    if event is InputEventMouseButton and game_state == "bet":
+        if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
+            _change_knob(1)
+        elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
+            _change_knob(-1)
+        elif event.button_index == MOUSE_BUTTON_LEFT:
+            dial_dragging = event.pressed
+            if event.pressed:
+                _set_knob_from_mouse(event.position)
+        return
+    if event is InputEventMouseMotion and game_state == "bet" and dial_dragging:
+        _set_knob_from_mouse(event.position)
+        return
     if event is InputEventKey and event.pressed and not event.echo:
+        if game_state == "options":
+            _handle_options_key(event.keycode)
+            return
         match event.keycode:
             KEY_ENTER, KEY_KP_ENTER:
                 if game_state == "menu":
+                    _play_sfx("res://assets/audio/sfx/ui_select.wav")
                     _start_game()
                 elif game_state == "bet":
+                    _play_sfx("res://assets/audio/sfx/ui_select.wav")
                     _confirm_bet()
                 elif game_state == "result":
                     _next_round_or_finish()
@@ -94,28 +135,123 @@ func _unhandled_input(event: InputEvent) -> void:
                 elif game_state == "round":
                     _dash()
             KEY_LEFT, KEY_A:
-                if game_state == "bet":
-                    knob = clampi(knob - 1, 1, 11)
+                if game_state == "bet": _change_knob(-1)
             KEY_RIGHT, KEY_D:
-                if game_state == "bet":
-                    knob = clampi(knob + 1, 1, 11)
+                if game_state == "bet": _change_knob(1)
             KEY_UP, KEY_W:
-                if game_state == "bet":
-                    knob = clampi(knob + 1, 1, 11)
+                if game_state == "bet": _change_knob(1)
             KEY_DOWN, KEY_S:
-                if game_state == "bet":
-                    knob = clampi(knob - 1, 1, 11)
+                if game_state == "bet": _change_knob(-1)
+            KEY_O:
+                if game_state == "menu": game_state = "options"
             KEY_R:
                 _reset_to_menu()
             KEY_M:
                 muted = not muted
-                sfx_player.volume_db = -80.0 if muted else 0.0
-                music_player.volume_db = -80.0 if muted else -10.0
+                sfx_player.volume_db = -80.0 if muted else linear_to_db(sfx_volume)
+                music_player.volume_db = -80.0 if muted else linear_to_db(music_volume)
+                _save_settings()
             KEY_ESCAPE:
                 if game_state == "round":
                     paused = not paused
+                elif game_state == "options":
+                    game_state = "menu"
             KEY_F1:
                 reduce_shake = not reduce_shake
+
+func _change_knob(amount: int) -> void:
+    var old := knob
+    knob = clampi(knob + amount, 1, 11)
+    if knob != old:
+        _play_sfx("res://assets/audio/sfx/dial_tick.wav")
+
+func _set_knob_from_mouse(pos: Vector2) -> void:
+    var center := Vector2(480, 285)
+    var angle := clampf(atan2(pos.y - center.y, pos.x - center.x), -PI * 0.75, PI * 0.75)
+    _change_knob(roundi((angle + PI * 0.75) / (PI * 1.5) * 10.0 + 1.0) - knob)
+
+func _handle_options_key(keycode: Key) -> void:
+    if keycode == KEY_ESCAPE or keycode == KEY_O:
+        game_state = "menu"
+    elif keycode == KEY_UP or keycode == KEY_W:
+        option_cursor = wrapi(option_cursor - 1, 0, 3)
+    elif keycode == KEY_DOWN or keycode == KEY_S:
+        option_cursor = wrapi(option_cursor + 1, 0, 3)
+    elif keycode == KEY_LEFT or keycode == KEY_A:
+        _adjust_option(-0.05)
+    elif keycode == KEY_RIGHT or keycode == KEY_D:
+        _adjust_option(0.05)
+    elif keycode == KEY_M:
+        muted = not muted
+    _save_settings()
+
+func _adjust_option(amount: float) -> void:
+    if option_cursor == 0:
+        music_volume = clampf(music_volume + amount, 0.0, 1.0)
+        music_player.volume_db = linear_to_db(music_volume) if not muted else -80.0
+    elif option_cursor == 1:
+        sfx_volume = clampf(sfx_volume + amount, 0.0, 1.0)
+        sfx_player.volume_db = linear_to_db(sfx_volume) if not muted else -80.0
+    else:
+        muted = not muted
+
+func _load_texts() -> Dictionary:
+    var result := {}
+    var current := ""
+    if not FileAccess.file_exists("res://assets/text.txt"):
+        return result
+    for line in FileAccess.get_file_as_string("res://assets/text.txt").split("\n"):
+        var text := line.strip_edges()
+        if text.is_empty(): continue
+        if text == text.to_upper() and not text.begins_with("#"):
+            current = text
+            result[current] = []
+        elif not current.is_empty() and not text.begins_with("#"):
+            result[current].append(text)
+    return result
+
+func _house_line(group: String, fallback: String) -> String:
+    var lines: Array = text_lines.get(group, [])
+    return str(lines[rng.randi_range(0, lines.size() - 1)]) if not lines.is_empty() else fallback
+
+func _load_balance() -> Array[Dictionary]:
+    var rows: Array[Dictionary] = []
+    if not FileAccess.file_exists("res://source/balance.csv"): return rows
+    var lines := FileAccess.get_file_as_string("res://source/balance.csv").split("\n")
+    for i in range(1, lines.size()):
+        var parts := lines[i].strip_edges().split(",")
+        if parts.size() >= 10 and not parts[0].is_empty():
+            rows.append({
+                "round": int(parts[0]),
+                "knob": int(parts[1]),
+                "coin_value": parts[2],
+                "dice_count": int(parts[3]),
+                "dice_speed_percent": int(parts[4]),
+                "shake": parts[5],
+                "music_speed": float(parts[6]),
+                "cabinet_stage": parts[7],
+                "debt": int(parts[8]),
+                "playtest_notes": parts[9]
+            })
+    return rows
+
+func _balance_for_knob(value: int) -> Dictionary:
+    for row in balance_rows:
+        if int(row.get("knob", 0)) == value:
+            return row
+    return {}
+
+func _load_settings() -> void:
+    if not FileAccess.file_exists("user://settings.json"): return
+    var data = JSON.parse_string(FileAccess.get_file_as_string("user://settings.json"))
+    if data is Dictionary:
+        music_volume = float(data.get("music_volume", music_volume))
+        sfx_volume = float(data.get("sfx_volume", sfx_volume))
+        muted = bool(data.get("muted", muted))
+
+func _save_settings() -> void:
+    var file := FileAccess.open("user://settings.json", FileAccess.WRITE)
+    if file: file.store_string(JSON.stringify({"music_volume": music_volume, "sfx_volume": sfx_volume, "muted": muted}))
 
 func _start_game() -> void:
     round_number = 1
@@ -123,7 +259,7 @@ func _start_game() -> void:
     pocket = 0
     knob = 1
     game_state = "bet"
-    status_text = "Scegli la manopola e conferma"
+    status_text = _house_line("HOUSE_ROUND_LOW", "Choose your dial and confirm.")
     status_time = 3.0
 
 func _reset_to_menu() -> void:
@@ -146,17 +282,21 @@ func _confirm_bet() -> void:
     dash_cooldown = 0.0
     coins.clear()
     dice.clear()
+    var tuning := _balance_for_knob(round_knob)
+    var dice_count := int(tuning.get("dice_count", 1 + round_knob / 2))
+    var dice_speed := 90.0 + round_knob * 8.0
+    dice_speed *= float(tuning.get("dice_speed_percent", 100)) / 100.0
     for i in range(4 + round_knob / 3):
         coins.append(_random_arena_position())
-    for i in range(1 + round_knob / 2):
+    for i in range(dice_count):
         var angle := rng.randf_range(0.0, TAU)
-        var speed := 90.0 + round_knob * 8.0
-        dice.append({"position": _random_arena_position(), "velocity": Vector2.from_angle(angle) * speed, "radius": 15.0})
+        dice.append({"position": _random_arena_position(), "velocity": Vector2.from_angle(angle) * dice_speed, "radius": 15.0})
     game_state = "round"
     music_player.stream = MUSIC_CALM if round_knob <= 3 else (MUSIC_MID if round_knob <= 7 else MUSIC_LOUD)
+    music_player.pitch_scale = float(tuning.get("music_speed", 1.0 + float(round_knob - 1) * 0.03))
     music_player.play()
     _play_sfx("res://assets/audio/sfx/round_start.wav")
-    status_text = "Raccogli monete, incassa sulla pedana CASH-OUT"
+    status_text = _house_line("HOUSE_ROUND_LOW" if round_knob <= 3 else ("HOUSE_ROUND_MID" if round_knob <= 7 else "HOUSE_ROUND_HIGH"), "Collect coins and cash out.")
     status_time = 3.0
 
 func _update_round(delta: float) -> void:
@@ -218,7 +358,7 @@ func _collect_coins() -> void:
             pocket += COIN_VALUE * round_knob
             _add_floating_text(player, "+%d" % (COIN_VALUE * round_knob), Color("fbbf24"))
             _play_sfx("res://assets/audio/sfx/coin.wav")
-            status_text = "+%d nella tasca" % (COIN_VALUE * round_knob)
+            status_text = "+%d" % (COIN_VALUE * round_knob)
             status_time = 0.5
 
 func _check_dice_hits() -> void:
@@ -233,8 +373,9 @@ func _check_dice_hits() -> void:
             hit_stop = 0.10
             shake_amount = 12.0 if not reduce_shake else 3.0
             _play_sfx("res://assets/audio/sfx/hit.wav")
+            _spawn_particles(SHARDS_TEX, 8, player)
             _add_floating_text(player, "- TASCA", Color("fb7185"))
-            status_text = "COLPITO! Tasca persa (%d/3)" % hits
+            status_text = _house_line("HOUSE_HIT", "Hit! Pocket lost.")
             status_time = 1.0
             if hits >= 3:
                 _finish_round(true)
@@ -244,17 +385,24 @@ func _update_cashout(delta: float) -> void:
     var inside := cashout_pad.grow(8.0).has_point(player)
     var holding := Input.is_key_pressed(KEY_E)
     if inside and holding and player.length() > 0.0 and pocket > 0:
+        if not cashout_looping:
+            _play_sfx("res://assets/audio/sfx/cashout_loop.wav")
+            cashout_looping = true
         cashout_progress = minf(CASHOUT_TIME, cashout_progress + delta)
         if cashout_progress >= CASHOUT_TIME:
             bank += pocket
             _add_floating_text(cashout_pad.position + Vector2(20, 0), "+%d BANCA" % pocket, Color("86efac"))
             shake_amount = 5.0 if not reduce_shake else 1.0
             _play_sfx("res://assets/audio/sfx/cashout_ok.wav")
-            status_text = "INCASSATO! Banca: %d" % bank
+            cashout_looping = false
+            status_text = _house_line("HOUSE_CASHOUT", "Safe in the bank.")
             status_time = 1.2
             pocket = 0
             cashout_progress = 0.0
     else:
+        if cashout_looping:
+            cashout_looping = false
+            sfx_player.stop()
         cashout_progress = maxf(0.0, cashout_progress - delta * 2.0)
 
 func _finish_round(bust: bool) -> void:
@@ -272,6 +420,8 @@ func _finish_round(bust: bool) -> void:
 func _next_round_or_finish() -> void:
     if round_number >= MAX_ROUNDS:
         game_state = "victory" if bank >= _required_bank() else "defeat"
+        explosion_time = 1.5
+        _spawn_particles(CONFETTI_TEX if game_state == "victory" else SHARDS_TEX, 28, Vector2(480, 270))
         _play_sfx("res://assets/audio/sfx/win_jingle.wav" if game_state == "victory" else "res://assets/audio/sfx/explosion.wav")
         _save_score(bank)
         status_text = ""
@@ -283,6 +433,8 @@ func _next_round_or_finish() -> void:
     status_time = 3.0
 
 func _required_bank() -> int:
+    if not balance_rows.is_empty():
+        return int(balance_rows[-1].get("debt", 250))
     return 250
 
 func _play_sfx(path: String) -> void:
@@ -329,6 +481,19 @@ func _load_scores() -> Array[int]:
 func _random_arena_position() -> Vector2:
     return Vector2(rng.randf_range(ARENA.position.x + 30.0, ARENA.end.x - 30.0), rng.randf_range(ARENA.position.y + 30.0, ARENA.end.y - 30.0))
 
+func _spawn_particles(texture: Texture2D, count: int, center: Vector2) -> void:
+    for i in range(count):
+        particles.append({"position": center, "velocity": Vector2.from_angle(rng.randf_range(0.0, TAU)) * rng.randf_range(40.0, 160.0), "life": rng.randf_range(0.5, 1.2), "texture": texture})
+
+func _update_particles(delta: float) -> void:
+    for i in range(particles.size() - 1, -1, -1):
+        var item: Dictionary = particles[i]
+        item["position"] = item["position"] + item["velocity"] * delta
+        item["velocity"] = item["velocity"] * 0.96
+        item["life"] = float(item["life"]) - delta
+        particles[i] = item
+        if float(item["life"]) <= 0.0: particles.remove_at(i)
+
 func _draw() -> void:
     draw_rect(Rect2(0, 0, 960, 540), Color("111322"))
     var visual_shake := Vector2.ZERO
@@ -344,10 +509,16 @@ func _draw() -> void:
     elif game_state == "result":
         _draw_round()
         _draw_center_panel(status_text, "Premi ENTER per continuare")
-    elif game_state == "victory":
-        _draw_center_panel("ELEVEN!", "Banca finale: %d   Premi R per ricominciare" % bank)
     elif game_state == "defeat":
-        _draw_center_panel("BUST", "Servivano %d in banca, hai %d   Premi R per ricominciare" % [_required_bank(), bank])
+        draw_texture_rect(BG_LOSE_TEX, Rect2(0, 0, 960, 540), false)
+        _draw_center_panel("BUST", "Debt: %d   Bank: %d   Press R" % [_required_bank(), bank])
+    elif game_state == "victory":
+        draw_texture_rect(BG_WIN_TEX, Rect2(0, 0, 960, 540), false)
+        _draw_center_panel("ELEVEN!", "Bank: %d   Press R" % bank)
+    elif game_state == "options":
+        _draw_options()
+    for particle in particles:
+        draw_texture_rect(particle["texture"], Rect2(particle["position"] - Vector2(4,4), Vector2(8,8)), false)
     for item in floating_texts:
         _draw_text(item["position"], item["text"], 16, item["color"])
     draw_set_transform(Vector2.ZERO)
@@ -360,7 +531,10 @@ func _draw_menu() -> void:
     _draw_text(Vector2(280, 225), "La tua difficoltà è la tua scommessa", 20, Color("e5e7eb"))
     _draw_text(Vector2(300, 310), "ENTER / SPAZIO  Inizia", 24, Color("7dd3fc"))
     _draw_text(Vector2(290, 365), "WASD / FRECCE per muovere", 16, Color("94a3b8"))
-    _draw_text(Vector2(290, 405), "F1: riduci tremolio   M: muto", 16, Color("94a3b8"))
+    _draw_text(Vector2(290, 405), "O: OPTIONS   F1: tremolio   M: muto", 16, Color("94a3b8"))
+    var tutorial: Array = text_lines.get("TUTORIAL", [])
+    for i in range(mini(tutorial.size(), 3)):
+        _draw_text(Vector2(265, 440 + i * 18), str(tutorial[i]), 11, Color("cbd5e1"))
     if high_scores.size() > 0:
         var score_text := ""
         for score in high_scores:
@@ -406,7 +580,14 @@ func _draw_round() -> void:
     for die in dice:
         var pos: Vector2 = die["position"]
         draw_texture_rect(DIE_TEX, Rect2(pos - Vector2(12,12), Vector2(24,24)), false)
-    draw_texture_rect(PLAYER_IDLE_TEX, Rect2(player - Vector2(16,16), Vector2(32,32)), false)
+    var moving := Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_S)
+    if hit_flash > 0.0:
+        draw_texture_rect(PLAYER_HURT_TEX, Rect2(player - Vector2(16,16), Vector2(32,32)), false)
+    elif moving:
+        var frame := int(anim_time * 8.0) % 4
+        draw_texture_rect_region(PLAYER_RUN_TEX, Rect2(player - Vector2(16,16), Vector2(32,32)), Rect2(frame * 16, 0, 16, 16))
+    else:
+        draw_texture_rect(PLAYER_IDLE_TEX, Rect2(player - Vector2(16,16), Vector2(32,32)), false)
     _draw_text(Vector2(52, 510), "WASD/Frecce muovi   SPAZIO scatto   tieni E per incassare   ESC pausa   R ricomincia   M muto", 15, Color("94a3b8"))
     if status_time > 0.0:
         _draw_text(Vector2(250, 88), status_text, 18, Color("fef08a"))
@@ -416,6 +597,15 @@ func _draw_round() -> void:
         _draw_text(Vector2(405, 250), "PAUSA", 36, Color("ffd166"))
         _draw_text(Vector2(300, 295), "Premi ESC per riprendere", 18, Color("e2e8f0"))
 
+func _draw_options() -> void:
+    _draw_text(Vector2(330, 100), "OPTIONS", 32, Color("ffd166"))
+    var rows := ["MUSIC VOLUME", "SFX VOLUME", "MUTE"]
+    var vals := ["%d%%" % roundi(music_volume * 100.0), "%d%%" % roundi(sfx_volume * 100.0), "ON" if muted else "OFF"]
+    for i in range(rows.size()):
+        var color := Color("ffd166") if i == option_cursor else Color("e5e7eb")
+        _draw_text(Vector2(250, 190 + i * 58), ("> " if i == option_cursor else "  ") + rows[i] + "  " + vals[i], 16, color)
+    _draw_text(Vector2(210, 400), "ARROWS adjust   ESC back   O menu", 14, Color("7dd3fc"))
+
 func _draw_center_panel(title: String, subtitle: String) -> void:
     draw_rect(Rect2(160, 135, 640, 270), Color("1e293b"), true)
     draw_rect(Rect2(160, 135, 640, 270), Color("fbbf24"), false, 4.0)
@@ -423,4 +613,4 @@ func _draw_center_panel(title: String, subtitle: String) -> void:
     _draw_text(Vector2(235, 305), subtitle, 18, Color("e2e8f0"))
 
 func _draw_text(position: Vector2, text: String, size: int, color: Color) -> void:
-    draw_string(ThemeDB.fallback_font, position, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+    draw_string(PIXEL_FONT, position, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
