@@ -10,7 +10,7 @@ Arcade a round per The MFG Gambler's Jam. Scegli la manopola, raccogli monete, e
 - **A/D o frecce nella schermata di puntata**: scegli la manopola
 - **Enter**: conferma / continua
 - **R**: ricomincia
-- **M**: muto (predisposto per il sistema audio)
+- **M**: muto
 - **Esc**: pausa / riprendi
 - **F1**: riduci il tremolio dello schermo
 - **O**: apri le opzioni audio dal menu
@@ -28,9 +28,9 @@ Il progetto include asset artistici e audio nella cartella `assets/`, con sorgen
 
 ## Stato
 
-Implementato: menu, movimento nell’arena, monete, dadi rimbalzanti, timer da 25 secondi, tasca, banca, cash-out, colpi e BUST, manopola 1–11, 11 round, vittoria/sconfitta, pausa, tremolio riducibile, flash e hit-stop dei colpi, testi fluttuanti e classifica locale persistente.
+Implementato: menu con logo, movimento nell’arena, monete, dadi rimbalzanti, timer da 25 secondi, tasca, banca, cash-out con loop audio, colpi e BUST, manopola 1–11 da tastiera o mouse, 11 round, vittoria/sconfitta, pausa, tremolio riducibile, flash e hit-stop dei colpi, particelle, animazione del giocatore, opzioni audio persistenti, testi dell’House e classifica locale persistente.
 
-Da completare: cinque partite di playtest reale per sostituire le note baseline, screenshot/GIF e pubblicazione su itch.io.
+Da completare: cinque partite di playtest reale, test browser, pubblicazione su itch.io e invio alla jam. I materiali promozionali preparabili sono in `marketing/`.
 
 ## Export Web
 
