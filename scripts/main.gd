@@ -341,7 +341,7 @@ func _dash() -> void:
     dash_time = 0.16
     dash_cooldown = 1.2
     _play_sfx("res://assets/audio/sfx/dash.wav")
-    status_text = "SCATTO!"
+    status_text = "DASH!"
     status_time = 0.35
 
 func _move_dice(delta: float) -> void:
@@ -381,7 +381,7 @@ func _check_dice_hits() -> void:
             shake_amount = 12.0 if not reduce_shake else 3.0
             _play_sfx("res://assets/audio/sfx/hit.wav")
             _spawn_particles(SHARDS_TEX, 8, player)
-            _add_floating_text(player, "- TASCA", Color("fb7185"))
+            _add_floating_text(player, "- POCKET", Color("fb7185"))
             status_text = _house_line("HOUSE_HIT", "Hit! Pocket lost.")
             status_time = 1.0
             if hits >= 3:
@@ -424,9 +424,9 @@ func _finish_round(bust: bool) -> void:
     game_state = "result"
     if bust:
         _play_sfx("res://assets/audio/sfx/bust.wav")
-        status_text = "BUST! Round %d perso" % round_number
+        status_text = "BUST! Round %d lost" % round_number
     else:
-        status_text = "Tempo! Round %d concluso" % round_number
+        status_text = "Time! Round %d complete" % round_number
     status_time = 3.0
 
 func _next_round_or_finish() -> void:
@@ -441,7 +441,7 @@ func _next_round_or_finish() -> void:
     round_number += 1
     game_state = "bet"
     knob = 11 if round_number == MAX_ROUNDS else clampi(knob, 1, 11)
-    status_text = "Round %d: scegli la puntata" % round_number
+    status_text = "Round %d: choose your dial" % round_number
     status_time = 3.0
 
 func _required_bank() -> int:
@@ -520,7 +520,7 @@ func _draw() -> void:
         _draw_round()
     elif game_state == "result":
         _draw_round()
-        _draw_center_panel(status_text, "Premi ENTER per continuare")
+        _draw_center_panel(status_text, "Press ENTER to continue")
     elif game_state == "defeat":
         draw_texture_rect(BG_LOSE_TEX, Rect2(0, 0, 960, 540), false)
         _draw_center_panel("BUST", "Debt: %d   Bank: %d   Press R" % [_required_bank(), bank])
@@ -540,22 +540,22 @@ func _draw() -> void:
 func _draw_menu() -> void:
     draw_texture_rect(LOGO_TEX, Rect2(280, 125, 400, 80), false)
     draw_texture_rect(PLAYER_IDLE_TEX, Rect2(218, 145, 32, 32), false)
-    _draw_text(Vector2(280, 225), "La tua difficoltà è la tua scommessa", 20, Color("e5e7eb"))
-    _draw_text(Vector2(300, 310), "ENTER / SPAZIO  Inizia", 24, Color("7dd3fc"))
-    _draw_text(Vector2(290, 365), "WASD / FRECCE per muovere", 16, Color("94a3b8"))
-    _draw_text(Vector2(290, 405), "O: OPTIONS   F1: tremolio   M: muto", 16, Color("94a3b8"))
+    _draw_centered_text(Rect2(160, 215, 640, 34), "Your difficulty is your bet", 18, Color("e5e7eb"))
+    _draw_centered_text(Rect2(160, 290, 640, 36), "ENTER / SPACE  START", 20, Color("7dd3fc"))
+    _draw_centered_text(Rect2(160, 350, 640, 28), "WASD / ARROWS to move", 13, Color("94a3b8"))
+    _draw_centered_text(Rect2(160, 382, 640, 28), "O: OPTIONS   F1: SHAKE   M: MUTE", 13, Color("94a3b8"))
     var tutorial: Array = text_lines.get("TUTORIAL", [])
     for i in range(mini(tutorial.size(), 3)):
-        _draw_text(Vector2(265, 440 + i * 18), str(tutorial[i]), 11, Color("cbd5e1"))
+        _draw_centered_text(Rect2(120, 425 + i * 18, 720, 20), str(tutorial[i]), 10, Color("cbd5e1"))
     if high_scores.size() > 0:
         var score_text := ""
         for score in high_scores:
             score_text += str(score) + "  "
-        _draw_text(Vector2(48, 470), "MIGLIORI BANCHE: " + score_text, 16, Color("86efac"))
+        _draw_text(Vector2(48, 500), "TOP BANKS: " + score_text, 11, Color("86efac"), 860.0)
 
 func _draw_bet() -> void:
-    _draw_text(Vector2(48, 48), "ROUND %d / %d" % [round_number, MAX_ROUNDS], 22, Color("e5e7eb"))
-    _draw_text(Vector2(48, 88), "Scegli la manopola: %02d" % knob, 30, Color("ffd166"))
+    _draw_text(Vector2(48, 42), "ROUND %d / %d" % [round_number, MAX_ROUNDS], 14, Color("e5e7eb"), 250.0)
+    _draw_text(Vector2(48, 75), "DIAL: %02d" % knob, 20, Color("ffd166"), 250.0)
     var center := Vector2(480, 285)
     draw_texture_rect(DIAL_TEX, Rect2(center - Vector2(108,108), Vector2(216,216)), false)
     var angle := lerpf(-PI * 0.75, PI * 0.75, float(knob - 1) / 10.0)
@@ -563,19 +563,18 @@ func _draw_bet() -> void:
     draw_texture_rect(NEEDLE_TEX, Rect2(-16, -4, 32, 8), false)
     draw_set_transform(Vector2.ZERO)
     draw_circle(center, 18, Color("ffd166"))
-    _draw_text(center + Vector2(-18, 8), str(knob), 28, Color("111322"))
-    _draw_text(Vector2(310, 455), "A/D o frecce   ENTER conferma", 20, Color("7dd3fc"))
+    _draw_centered_text(Rect2(160, 455, 640, 28), "A/D or ARROWS   ENTER to confirm", 13, Color("7dd3fc"))
     if round_number == MAX_ROUNDS:
-        _draw_text(Vector2(360, 130), "ROUND 11: manopola bloccata su 11", 18, Color("fb7185"))
+        _draw_centered_text(Rect2(160, 120, 640, 28), "ROUND 11: DIAL LOCKED TO 11", 12, Color("fb7185"))
 
 func _draw_round() -> void:
     var bezel = BEZEL_0 if round_knob <= 5 else (BEZEL_1 if round_knob <= 7 else (BEZEL_2 if round_knob <= 9 else BEZEL_3))
     draw_texture_rect(bezel, Rect2(0, 0, 960, 540), false)
-    _draw_text(Vector2(32, 34), "ROUND %d/%d" % [round_number, MAX_ROUNDS], 22, Color("e5e7eb"))
-    _draw_text(Vector2(190, 34), "MANOPOLA %d" % round_knob, 22, Color("ffd166"))
-    _draw_text(Vector2(380, 34), "TEMPO %02d" % ceili(round_time), 22, Color("7dd3fc"))
-    _draw_text(Vector2(580, 34), "TASCA %d" % pocket, 22, Color("fbbf24"))
-    _draw_text(Vector2(760, 34), "BANCA %d" % bank, 22, Color("86efac"))
+    _draw_text(Vector2(32, 30), "ROUND %d/%d" % [round_number, MAX_ROUNDS], 12, Color("e5e7eb"), 150.0)
+    _draw_text(Vector2(190, 30), "DIAL %d" % round_knob, 12, Color("ffd166"), 120.0)
+    _draw_text(Vector2(330, 30), "TIME %02d" % ceili(round_time), 12, Color("7dd3fc"), 130.0)
+    _draw_text(Vector2(480, 30), "POCKET %d" % pocket, 12, Color("fbbf24"), 150.0)
+    _draw_text(Vector2(650, 30), "BANK %d" % bank, 12, Color("86efac"), 150.0)
     for i in range(3):
         draw_texture_rect(HIT_FULL_TEX if i < hits else HIT_EMPTY_TEX, Rect2(700 + i * 12, 52, 8, 8), false)
     draw_rect(ARENA, Color("1f2937"), true)
@@ -590,7 +589,7 @@ func _draw_round() -> void:
             draw_texture_rect(FLOOR_TEX, Rect2(tx, ty, 16, 16), false)
     draw_rect(ARENA, Color("64748b"), false, 4.0)
     draw_texture_rect(CASHOUT_TEX, cashout_pad, false)
-    _draw_text(cashout_pad.position + Vector2(8, 24), "CASH-OUT", 16, Color("bbf7d0"))
+    _draw_text(cashout_pad.position + Vector2(8, 24), "CASH-OUT", 10, Color("bbf7d0"), 100.0)
     if cashout_progress > 0.0:
         draw_texture_rect(CASHOUT_BAR_TEX, Rect2(cashout_pad.position + Vector2(8, 34), Vector2(96 * cashout_progress / CASHOUT_TIME, 6)), false)
     for coin in coins:
@@ -606,29 +605,56 @@ func _draw_round() -> void:
         draw_texture_rect_region(PLAYER_RUN_TEX, Rect2(player - Vector2(16,16), Vector2(32,32)), Rect2(frame * 16, 0, 16, 16))
     else:
         draw_texture_rect(PLAYER_IDLE_TEX, Rect2(player - Vector2(16,16), Vector2(32,32)), false)
-    _draw_text(Vector2(52, 510), "WASD/Frecce muovi   SPAZIO scatto   tieni E per incassare   ESC pausa   R ricomincia   M muto", 15, Color("94a3b8"))
+    _draw_centered_text(Vector2(24, 495, 912, 32), "WASD/ARROWS MOVE   SPACE DASH   HOLD E CASH-OUT   ESC PAUSE   R RESTART   M MUTE", 9, Color("94a3b8"))
     if status_time > 0.0:
-        _draw_text(Vector2(250, 88), status_text, 18, Color("fef08a"))
+        _draw_wrapped_text(Rect2(240, 72, 480, 32), status_text, 12, Color("fef08a"), HORIZONTAL_ALIGNMENT_CENTER)
     if paused:
         draw_rect(Rect2(250, 185, 460, 150), Color(0.06, 0.08, 0.14, 0.94), true)
         draw_rect(Rect2(250, 185, 460, 150), Color("fbbf24"), false, 3.0)
-        _draw_text(Vector2(405, 250), "PAUSA", 36, Color("ffd166"))
-        _draw_text(Vector2(300, 295), "Premi ESC per riprendere", 18, Color("e2e8f0"))
+        _draw_centered_text(Rect2(270, 220, 420, 44), "PAUSED", 24, Color("ffd166"))
+        _draw_centered_text(Rect2(270, 278, 420, 28), "Press ESC to resume", 12, Color("e2e8f0"))
 
 func _draw_options() -> void:
-    _draw_text(Vector2(330, 100), "OPTIONS", 32, Color("ffd166"))
+    _draw_centered_text(Rect2(200, 80, 560, 42), "OPTIONS", 24, Color("ffd166"))
     var rows := ["MUSIC VOLUME", "SFX VOLUME", "MUTE"]
     var vals := ["%d%%" % roundi(music_volume * 100.0), "%d%%" % roundi(sfx_volume * 100.0), "ON" if muted else "OFF"]
     for i in range(rows.size()):
         var color := Color("ffd166") if i == option_cursor else Color("e5e7eb")
-        _draw_text(Vector2(250, 190 + i * 58), ("> " if i == option_cursor else "  ") + rows[i] + "  " + vals[i], 16, color)
-    _draw_text(Vector2(210, 400), "ARROWS adjust   ESC back   O menu", 14, Color("7dd3fc"))
+        _draw_text(Vector2(250, 190 + i * 58), ("> " if i == option_cursor else "  ") + rows[i] + "  " + vals[i], 13, color, 460.0)
+    _draw_centered_text(Rect2(200, 400, 560, 28), "ARROWS adjust   ESC back   O menu", 11, Color("7dd3fc"))
 
 func _draw_center_panel(title: String, subtitle: String) -> void:
     draw_rect(Rect2(160, 135, 640, 270), Color("1e293b"), true)
     draw_rect(Rect2(160, 135, 640, 270), Color("fbbf24"), false, 4.0)
-    _draw_text(Vector2(310, 245), title, 42, Color("ffd166"))
-    _draw_text(Vector2(235, 305), subtitle, 18, Color("e2e8f0"))
+    _draw_wrapped_text(Rect2(190, 190, 580, 72), title, 24, Color("ffd166"), HORIZONTAL_ALIGNMENT_CENTER)
+    _draw_wrapped_text(Rect2(205, 292, 550, 58), subtitle, 12, Color("e2e8f0"), HORIZONTAL_ALIGNMENT_CENTER)
 
-func _draw_text(position: Vector2, text: String, size: int, color: Color) -> void:
-    draw_string(PIXEL_FONT, position, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+func _draw_text(position: Vector2, text: String, size: int, color: Color, max_width: float = 900.0) -> void:
+    var draw_size := size
+    while draw_size > 8 and PIXEL_FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, draw_size).x > max_width:
+        draw_size -= 1
+    draw_string(PIXEL_FONT, position, text, HORIZONTAL_ALIGNMENT_LEFT, -1, draw_size, color)
+
+func _draw_centered_text(rect: Rect2, text: String, size: int, color: Color) -> void:
+    _draw_wrapped_text(rect, text, size, color, HORIZONTAL_ALIGNMENT_CENTER)
+
+func _draw_wrapped_text(rect: Rect2, text: String, size: int, color: Color, alignment: HorizontalAlignment) -> void:
+    var words := text.split(" ")
+    var lines: Array[String] = []
+    var current := ""
+    for word in words:
+        var candidate := word if current.is_empty() else current + " " + word
+        if not current.is_empty() and PIXEL_FONT.get_string_size(candidate, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > rect.size.x:
+            lines.append(current)
+            current = word
+        else:
+            current = candidate
+    if not current.is_empty():
+        lines.append(current)
+    var line_height := size + 5
+    var y := rect.position.y + size
+    for line in lines:
+        draw_string(PIXEL_FONT, Vector2(rect.position.x, y), line, alignment, rect.size.x, size, color)
+        y += line_height
+        if y > rect.end.y + line_height:
+            break
