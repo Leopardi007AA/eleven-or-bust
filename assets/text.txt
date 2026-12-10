@@ -58,7 +58,7 @@ ITCH_CONTROLS
 WASD / arrows move | Space dash | hold E cash-out | Esc pause | R restart | M mute
 
 ITCH_TAGS
-arcade, pixel art, 2D, singleplayer, Godot, jame gam
+arcade, pixel art, 2D, singleplayer, Godot, game jam
 
 ITCH_DECLARATION
 Made during the jam by the Eleven or Bust team.
