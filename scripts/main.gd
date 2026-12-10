@@ -30,6 +30,8 @@ const BG_WIN_TEX = preload("res://assets/art/bg_win.png")
 const BG_LOSE_TEX = preload("res://assets/art/bg_lose.png")
 const CONFETTI_TEX = preload("res://assets/art/confetti.png")
 const SHARDS_TEX = preload("res://assets/art/shards.png")
+const LOGO_TEX = preload("res://assets/art/logo.png")
+const WALL_TEX = preload("res://assets/art/wall.png")
 const PIXEL_FONT = preload("res://assets/fonts/PressStart2P-Regular.ttf")
 
 var game_state := "menu"
@@ -60,6 +62,7 @@ var dice: Array[Dictionary] = []
 var rng := RandomNumberGenerator.new()
 var sfx_player := AudioStreamPlayer.new()
 var music_player := AudioStreamPlayer.new()
+var cashout_player := AudioStreamPlayer.new()
 var text_lines: Dictionary = {}
 var balance_rows: Array[Dictionary] = []
 var music_volume := 0.65
@@ -79,8 +82,10 @@ func _ready() -> void:
     high_scores = _load_scores()
     add_child(sfx_player)
     add_child(music_player)
+    add_child(cashout_player)
     music_player.stream = MUSIC_CALM
     music_player.volume_db = linear_to_db(music_volume)
+    cashout_player.volume_db = linear_to_db(sfx_volume)
     music_player.play()
     queue_redraw()
 
@@ -149,6 +154,7 @@ func _unhandled_input(event: InputEvent) -> void:
             KEY_M:
                 muted = not muted
                 sfx_player.volume_db = -80.0 if muted else linear_to_db(sfx_volume)
+                cashout_player.volume_db = -80.0 if muted else linear_to_db(sfx_volume)
                 music_player.volume_db = -80.0 if muted else linear_to_db(music_volume)
                 _save_settings()
             KEY_ESCAPE:
@@ -192,6 +198,7 @@ func _adjust_option(amount: float) -> void:
     elif option_cursor == 1:
         sfx_volume = clampf(sfx_volume + amount, 0.0, 1.0)
         sfx_player.volume_db = linear_to_db(sfx_volume) if not muted else -80.0
+        cashout_player.volume_db = linear_to_db(sfx_volume) if not muted else -80.0
     else:
         muted = not muted
 
@@ -386,7 +393,8 @@ func _update_cashout(delta: float) -> void:
     var holding := Input.is_key_pressed(KEY_E)
     if inside and holding and player.length() > 0.0 and pocket > 0:
         if not cashout_looping:
-            _play_sfx("res://assets/audio/sfx/cashout_loop.wav")
+            cashout_player.stream = load("res://assets/audio/sfx/cashout_loop.wav")
+            cashout_player.play()
             cashout_looping = true
         cashout_progress = minf(CASHOUT_TIME, cashout_progress + delta)
         if cashout_progress >= CASHOUT_TIME:
@@ -395,6 +403,7 @@ func _update_cashout(delta: float) -> void:
             shake_amount = 5.0 if not reduce_shake else 1.0
             _play_sfx("res://assets/audio/sfx/cashout_ok.wav")
             cashout_looping = false
+            cashout_player.stop()
             status_text = _house_line("HOUSE_CASHOUT", "Safe in the bank.")
             status_time = 1.2
             pocket = 0
@@ -402,12 +411,15 @@ func _update_cashout(delta: float) -> void:
     else:
         if cashout_looping:
             cashout_looping = false
-            sfx_player.stop()
+            cashout_player.stop()
         cashout_progress = maxf(0.0, cashout_progress - delta * 2.0)
 
 func _finish_round(bust: bool) -> void:
     if game_state != "round":
         return
+    if cashout_looping:
+        cashout_looping = false
+        cashout_player.stop()
     pocket = 0
     game_state = "result"
     if bust:
@@ -526,8 +538,8 @@ func _draw() -> void:
         draw_rect(Rect2(0, 0, 960, 540), Color(1.0, 0.2, 0.25, hit_flash * 0.18), true)
 
 func _draw_menu() -> void:
+    draw_texture_rect(LOGO_TEX, Rect2(280, 125, 400, 80), false)
     draw_texture_rect(PLAYER_IDLE_TEX, Rect2(218, 145, 32, 32), false)
-    _draw_text(Vector2(250, 170), "ELEVEN OR BUST", 42, Color("ffd166"))
     _draw_text(Vector2(280, 225), "La tua difficoltà è la tua scommessa", 20, Color("e5e7eb"))
     _draw_text(Vector2(300, 310), "ENTER / SPAZIO  Inizia", 24, Color("7dd3fc"))
     _draw_text(Vector2(290, 365), "WASD / FRECCE per muovere", 16, Color("94a3b8"))
@@ -567,6 +579,12 @@ func _draw_round() -> void:
     for i in range(3):
         draw_texture_rect(HIT_FULL_TEX if i < hits else HIT_EMPTY_TEX, Rect2(700 + i * 12, 52, 8, 8), false)
     draw_rect(ARENA, Color("1f2937"), true)
+    for tx in range(int(ARENA.position.x), int(ARENA.end.x), 16):
+        draw_texture_rect(WALL_TEX, Rect2(tx, ARENA.position.y - 16, 16, 16), false)
+        draw_texture_rect(WALL_TEX, Rect2(tx, ARENA.end.y, 16, 16), false)
+    for ty in range(int(ARENA.position.y), int(ARENA.end.y), 16):
+        draw_texture_rect(WALL_TEX, Rect2(ARENA.position.x - 16, ty, 16, 16), false)
+        draw_texture_rect(WALL_TEX, Rect2(ARENA.end.x, ty, 16, 16), false)
     for tx in range(int(ARENA.position.x), int(ARENA.end.x), 16):
         for ty in range(int(ARENA.position.y), int(ARENA.end.y), 16):
             draw_texture_rect(FLOOR_TEX, Rect2(tx, ty, 16, 16), false)
