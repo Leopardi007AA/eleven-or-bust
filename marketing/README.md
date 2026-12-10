@@ -1,9 +1,9 @@
-# Materiali itch.io
+# itch.io materials
 
-Materiali statici generati deterministicamente dagli asset già inclusi nel progetto.
+Deterministic promotional materials composed from the project assets already included in the repository.
 
-- `itch-cover-630x500.png`: copertina nelle dimensioni richieste.
-- `screenshot-01.png`–`screenshot-04.png`: quattro tavole promozionali di gameplay.
-- `gameplay-preview.gif`: preview animata compatta.
+- `itch-cover-630x500.png`: cover in the requested dimensions.
+- `screenshot-01.png`–`screenshot-04.png`: four promotional gameplay boards.
+- `gameplay-preview.gif`: compact animated preview.
 
-Prima della pubblicazione verificare manualmente che la jam accetti queste tavole come screenshot e sostituirle con catture runtime se richiesto.
+Before publishing, replace these with real runtime captures if the jam requires screenshots of the running build.
