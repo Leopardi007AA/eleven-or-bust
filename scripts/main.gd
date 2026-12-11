@@ -23,9 +23,9 @@ const BEZEL_0 = preload("res://assets/art/bezel_0.png")
 const BEZEL_1 = preload("res://assets/art/bezel_1.png")
 const BEZEL_2 = preload("res://assets/art/bezel_2.png")
 const BEZEL_3 = preload("res://assets/art/bezel_3.png")
-const MUSIC_CALM = preload("res://assets/audio/music/music_calm.wav")
-const MUSIC_MID = preload("res://assets/audio/music/music_mid.wav")
-const MUSIC_LOUD = preload("res://assets/audio/music/music_loud.wav")
+const MUSIC_CALM = preload("res://assets/audio/music/music_calm.ogg")
+const MUSIC_MID = preload("res://assets/audio/music/music_mid.ogg")
+const MUSIC_LOUD = preload("res://assets/audio/music/music_loud.ogg")
 const PLAYER_RUN_TEX = preload("res://assets/art/player_run.png")
 const PLAYER_HURT_TEX = preload("res://assets/art/player_hurt.png")
 const BG_WIN_TEX = preload("res://assets/art/bg_win.png")
@@ -62,7 +62,9 @@ var status_time := 0.0
 var coins: Array[Vector2] = []
 var dice: Array[Dictionary] = []
 var rng := RandomNumberGenerator.new()
-var sfx_player := AudioStreamPlayer.new()
+var sfx_players: Array[AudioStreamPlayer] = []
+var sfx_index := 0
+var music_started := false
 var music_player := AudioStreamPlayer.new()
 var cashout_player := AudioStreamPlayer.new()
 var text_lines: Dictionary = {}
@@ -83,13 +85,17 @@ func _ready() -> void:
     balance_rows = _load_balance()
     _load_settings()
     high_scores = _load_scores()
-    add_child(sfx_player)
+    for i in 6:
+        var p := AudioStreamPlayer.new()
+        add_child(p)
+        sfx_players.append(p)
     add_child(music_player)
     add_child(cashout_player)
+    for m in [MUSIC_CALM, MUSIC_MID, MUSIC_LOUD]:
+        m.loop = true
     music_player.stream = MUSIC_CALM
-    music_player.volume_db = linear_to_db(music_volume)
-    cashout_player.volume_db = linear_to_db(sfx_volume)
-    music_player.play()
+    _apply_volumes()
+    # Music starts on the first key press or click (browsers block autoplay).
     queue_redraw()
 
 func _process(delta: float) -> void:
@@ -109,7 +115,22 @@ func _process(delta: float) -> void:
         pass
     queue_redraw()
 
+func _apply_volumes() -> void:
+    var sfx_db := -80.0 if muted else linear_to_db(sfx_volume)
+    for p in sfx_players:
+        p.volume_db = sfx_db
+    cashout_player.volume_db = sfx_db
+    music_player.volume_db = -80.0 if muted else linear_to_db(music_volume)
+
+func _start_music_once() -> void:
+    if music_started:
+        return
+    music_started = true
+    music_player.play()
+
 func _unhandled_input(event: InputEvent) -> void:
+    if (event is InputEventKey and event.pressed) or (event is InputEventMouseButton and event.pressed):
+        _start_music_once()
     if event is InputEventMouseButton and game_state == "bet":
         if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
             _change_knob(1)
@@ -153,12 +174,11 @@ func _unhandled_input(event: InputEvent) -> void:
             KEY_O:
                 if game_state == "menu": game_state = "options"
             KEY_R:
-                _reset_to_menu()
+                if paused or game_state == "victory" or game_state == "defeat" or game_state == "result":
+                    _reset_to_menu()
             KEY_M:
                 muted = not muted
-                sfx_player.volume_db = -80.0 if muted else linear_to_db(sfx_volume)
-                cashout_player.volume_db = -80.0 if muted else linear_to_db(sfx_volume)
-                music_player.volume_db = -80.0 if muted else linear_to_db(music_volume)
+                _apply_volumes()
                 _save_settings()
             KEY_ESCAPE:
                 if game_state == "round":
@@ -167,6 +187,7 @@ func _unhandled_input(event: InputEvent) -> void:
                     game_state = "menu"
             KEY_F1:
                 reduce_shake = not reduce_shake
+                _save_settings()
 
 func _change_knob(amount: int) -> void:
     var old := knob
@@ -192,18 +213,19 @@ func _handle_options_key(keycode: Key) -> void:
         _adjust_option(0.05)
     elif keycode == KEY_M:
         muted = not muted
+        _apply_volumes()
     _save_settings()
 
 func _adjust_option(amount: float) -> void:
     if option_cursor == 0:
         music_volume = clampf(music_volume + amount, 0.0, 1.0)
-        music_player.volume_db = linear_to_db(music_volume) if not muted else -80.0
+        _apply_volumes()
     elif option_cursor == 1:
         sfx_volume = clampf(sfx_volume + amount, 0.0, 1.0)
-        sfx_player.volume_db = linear_to_db(sfx_volume) if not muted else -80.0
-        cashout_player.volume_db = linear_to_db(sfx_volume) if not muted else -80.0
+        _apply_volumes()
     else:
         muted = not muted
+        _apply_volumes()
 
 func _load_texts() -> Dictionary:
     var result := {}
@@ -258,10 +280,11 @@ func _load_settings() -> void:
         music_volume = float(data.get("music_volume", music_volume))
         sfx_volume = float(data.get("sfx_volume", sfx_volume))
         muted = bool(data.get("muted", muted))
+        reduce_shake = bool(data.get("reduce_shake", reduce_shake))
 
 func _save_settings() -> void:
     var file := FileAccess.open("user://settings.json", FileAccess.WRITE)
-    if file: file.store_string(JSON.stringify({"music_volume": music_volume, "sfx_volume": sfx_volume, "muted": muted}))
+    if file: file.store_string(JSON.stringify({"music_volume": music_volume, "sfx_volume": sfx_volume, "muted": muted, "reduce_shake": reduce_shake}))
 
 func _start_game() -> void:
     round_number = 1
@@ -398,7 +421,7 @@ func _check_dice_hits() -> void:
 func _update_cashout(delta: float) -> void:
     var inside := cashout_pad.grow(8.0).has_point(player)
     var holding := Input.is_key_pressed(KEY_E)
-    if inside and holding and player.length() > 0.0 and pocket > 0:
+    if inside and holding and pocket > 0:
         if not cashout_looping:
             cashout_player.stream = load("res://assets/audio/sfx/cashout_loop.wav")
             cashout_player.play()
@@ -406,7 +429,7 @@ func _update_cashout(delta: float) -> void:
         cashout_progress = minf(CASHOUT_TIME, cashout_progress + delta)
         if cashout_progress >= CASHOUT_TIME:
             bank += pocket
-            _add_floating_text(cashout_pad.position + Vector2(20, 0), "+%d BANCA" % pocket, Color("86efac"))
+            _add_floating_text(cashout_pad.position + Vector2(20, 0), "+%d BANKED" % pocket, Color("86efac"))
             shake_amount = 5.0 if not reduce_shake else 1.0
             _play_sfx("res://assets/audio/sfx/cashout_ok.wav")
             cashout_looping = false
@@ -459,8 +482,10 @@ func _required_bank() -> int:
 func _play_sfx(path: String) -> void:
     var stream = load(path)
     if stream:
-        sfx_player.stream = stream
-        sfx_player.play()
+        var p := sfx_players[sfx_index]
+        sfx_index = (sfx_index + 1) % sfx_players.size()
+        p.stream = stream
+        p.play()
 
 func _add_floating_text(position: Vector2, text: String, color: Color) -> void:
     floating_texts.append({"position": position, "text": text, "color": color, "time": 1.0})
