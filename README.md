@@ -16,7 +16,7 @@ Round-based arcade game for The MFG Gambler's Jam. Choose the dial, collect coin
 - **O**: open audio options from the menu
 - **Mouse wheel / drag**: control the dial on the bet screen
 
-The dial increases coin value, dice count and dice speed. Round 11 is always locked to 11.
+The dial increases coin value, dice count and dice speed. Round 11 is always locked to 11. Each round also has a two-second safe start, with dice spawned at a distance from the player; coins are rendered at a clearly readable size.
 
 ## Local development
 
@@ -28,7 +28,7 @@ The project includes art and audio assets in `assets/`, with sources, manifests 
 
 ## Status
 
-Implemented: logo menu, arena movement, coins, bouncing dice, 25-second timer, pocket, bank, cash-out loop, hits and BUST, keyboard or mouse dial from 1–11, 11 rounds, victory/defeat, pause, reduced shake, hit flash and hit-stop, particles, player animation, persistent audio options, House dialogue and persistent local high scores.
+Implemented: logo menu, arena movement, readable coins, bouncing dice, two-second safe starts, 25-second timer, pocket, bank, cash-out loop, hits and BUST, keyboard or mouse dial from 1–11, 11 rounds, victory/defeat, pause, reduced shake, hit flash and hit-stop, particles, player animation, persistent audio options, House dialogue and persistent local high scores.
 
 Remaining: five real playtest sessions, browser testing, itch.io publishing and jam submission. Prepared promotional materials are in `marketing/`.
 
