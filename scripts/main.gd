@@ -4,6 +4,8 @@ const ARENA := Rect2(48, 112, 864, 360)
 const PLAYER_RADIUS := 14.0
 const ROUND_SECONDS := 25.0
 const CASHOUT_TIME := 1.5
+const ROUND_START_SAFE_SECONDS := 2.0
+const MIN_DIE_START_DISTANCE := 360.0
 const MAX_ROUNDS := 11
 const COIN_VALUE := 5
 const FONT_SIZE := 20
@@ -73,6 +75,7 @@ var anim_time := 0.0
 var particles: Array[Dictionary] = []
 var explosion_time := 0.0
 var cashout_looping := false
+var round_start_safe_time := 0.0
 
 func _ready() -> void:
     rng.randomize()
@@ -285,6 +288,7 @@ func _confirm_bet() -> void:
     hits = 0
     cashout_progress = 0.0
     player = Vector2(180, 290)
+    round_start_safe_time = ROUND_START_SAFE_SECONDS
     dash_time = 0.0
     dash_cooldown = 0.0
     coins.clear()
@@ -297,7 +301,7 @@ func _confirm_bet() -> void:
         coins.append(_random_arena_position())
     for i in range(dice_count):
         var angle := rng.randf_range(0.0, TAU)
-        dice.append({"position": _random_arena_position(), "velocity": Vector2.from_angle(angle) * dice_speed, "radius": 15.0})
+        dice.append({"position": _random_die_start_position(), "velocity": Vector2.from_angle(angle) * dice_speed, "radius": 15.0})
     game_state = "round"
     music_player.stream = MUSIC_CALM if round_knob <= 3 else (MUSIC_MID if round_knob <= 7 else MUSIC_LOUD)
     music_player.pitch_scale = float(tuning.get("music_speed", 1.0 + float(round_knob - 1) * 0.03))
@@ -308,6 +312,7 @@ func _confirm_bet() -> void:
 
 func _update_round(delta: float) -> void:
     round_time = maxf(0.0, round_time - delta)
+    round_start_safe_time = maxf(0.0, round_start_safe_time - delta)
     dash_cooldown = maxf(0.0, dash_cooldown - delta)
     dash_time = maxf(0.0, dash_time - delta)
     _move_player(delta)
@@ -360,7 +365,7 @@ func _move_dice(delta: float) -> void:
 
 func _collect_coins() -> void:
     for i in range(coins.size() - 1, -1, -1):
-        if player.distance_to(coins[i]) < PLAYER_RADIUS + 10.0:
+        if player.distance_to(coins[i]) < PLAYER_RADIUS + 18.0:
             coins.remove_at(i)
             pocket += COIN_VALUE * round_knob
             _add_floating_text(player, "+%d" % (COIN_VALUE * round_knob), Color("fbbf24"))
@@ -369,6 +374,8 @@ func _collect_coins() -> void:
             status_time = 0.5
 
 func _check_dice_hits() -> void:
+    if round_start_safe_time > 0.0:
+        return
     if dash_time > 0.0:
         return
     for die in dice:
@@ -493,6 +500,14 @@ func _load_scores() -> Array[int]:
 func _random_arena_position() -> Vector2:
     return Vector2(rng.randf_range(ARENA.position.x + 30.0, ARENA.end.x - 30.0), rng.randf_range(ARENA.position.y + 30.0, ARENA.end.y - 30.0))
 
+func _random_die_start_position() -> Vector2:
+    var candidate := _random_arena_position()
+    for attempt in range(40):
+        candidate = _random_arena_position()
+        if candidate.distance_to(player) >= MIN_DIE_START_DISTANCE:
+            return candidate
+    return Vector2(ARENA.end.x - 48.0, ARENA.position.y + 48.0)
+
 func _spawn_particles(texture: Texture2D, count: int, center: Vector2) -> void:
     for i in range(count):
         particles.append({"position": center, "velocity": Vector2.from_angle(rng.randf_range(0.0, TAU)) * rng.randf_range(40.0, 160.0), "life": rng.randf_range(0.5, 1.2), "texture": texture})
@@ -593,7 +608,7 @@ func _draw_round() -> void:
     if cashout_progress > 0.0:
         draw_texture_rect(CASHOUT_BAR_TEX, Rect2(cashout_pad.position + Vector2(8, 34), Vector2(96 * cashout_progress / CASHOUT_TIME, 6)), false)
     for coin in coins:
-        draw_texture_rect_region(COIN_TEX, Rect2(coin - Vector2(4,4), Vector2(8,8)), Rect2(0,0,8,8))
+        draw_texture_rect_region(COIN_TEX, Rect2(coin - Vector2(16,16), Vector2(32,32)), Rect2(0,0,8,8))
     for die in dice:
         var pos: Vector2 = die["position"]
         draw_texture_rect(DIE_TEX, Rect2(pos - Vector2(12,12), Vector2(24,24)), false)
@@ -608,6 +623,8 @@ func _draw_round() -> void:
     _draw_centered_text(Rect2(24, 495, 912, 32), "WASD/ARROWS MOVE   SPACE DASH   HOLD E CASH-OUT   ESC PAUSE   R RESTART   M MUTE", 9, Color("94a3b8"))
     if status_time > 0.0:
         _draw_wrapped_text(Rect2(240, 72, 480, 32), status_text, 12, Color("fef08a"), HORIZONTAL_ALIGNMENT_CENTER)
+    if round_start_safe_time > 0.0:
+        _draw_centered_text(Rect2(350, 102, 260, 24), "SAFE START %.1f" % round_start_safe_time, 10, Color("86efac"))
     if paused:
         draw_rect(Rect2(250, 185, 460, 150), Color(0.06, 0.08, 0.14, 0.94), true)
         draw_rect(Rect2(250, 185, 460, 150), Color("fbbf24"), false, 3.0)
