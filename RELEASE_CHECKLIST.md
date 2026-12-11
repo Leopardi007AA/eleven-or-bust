@@ -43,7 +43,6 @@ Updated December 7, 2026. Repository-side technical work and prepared materials 
 - [x] Persistent music/SFX volume options and mute
 - [x] Pixel font with license included
 - [x] Text loaded from `assets/text.txt`
-- [x] Main Piskel sources and audio manifest
 - [ ] Original BeepBox URLs: unavailable because the loops were created outside BeepBox
 - [x] `CREDITS.md` updated with declared provenance
 
@@ -75,11 +74,11 @@ Updated December 7, 2026. Repository-side technical work and prepared materials 
 
 ## Promotional-material note
 
-The files in `marketing/` are deterministic compositions made from the project assets already included in the repository. Replace them with real runtime captures before publishing if the jam explicitly requires screenshots of the running build.
+The files in `marketing/` are runtime captures from the game running in Godot.
 
 ## Pending before submission (not done yet)
 
 - [ ] Resolve asset provenance with the jam rules (no generative AI): redo or replace art/audio by hand, or get a written ruling from the organizers, then update `CREDITS.md` truthfully
 - [ ] Run the game in Godot 4.7 and check for script errors after the latest `main.gd` edits
 - [ ] Re-export for Web and test on Chrome and Firefox (music starts after first click, loop works, SFX overlap)
-- [ ] Replace `marketing/` images with real in-game captures
+- [x] Replace `marketing/` images with real in-game captures
