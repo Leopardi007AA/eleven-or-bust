@@ -9,7 +9,7 @@ Round-based arcade game for The MFG Gambler's Jam. Choose the dial, collect coin
 - **E**: hold on the CASH-OUT pad to bank coins
 - **A/D or arrows on the bet screen**: choose the dial
 - **Enter**: confirm / continue
-- **R**: restart
+- **R**: back to the menu (while paused, after a round, or on the end screen)
 - **M**: mute
 - **Esc**: pause / resume
 - **F1**: reduce screen shake
