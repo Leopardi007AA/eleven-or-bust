@@ -10,11 +10,11 @@ Press Start 2P, designed by CodeMan38, from Google Fonts. Licensed under the SIL
 
 ## Tools
 
-Godot, Piskel, sfxr, BeepBox, Python/Pillow for deterministic promotional layouts in `marketing/`.
+Godot, sfxr, BeepBox, Python/Pillow for asset preparation and promotional exports in `marketing/`.
 
 ## Promotional materials
 
-The itch.io cover, four promotional stills and compact GIF in `marketing/` are deterministic compositions made from the shipped project art. They are not presented as runtime captures; replace them with real captures if the jam requires screenshots of the running build.
+The itch.io cover, four screenshots and compact GIF in `marketing/` are captured from the running Godot game.
 
 ## License
 
