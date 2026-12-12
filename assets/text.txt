@@ -55,7 +55,7 @@ Collect coins, then hold E on CASH-OUT to bank them.
 Avoid dice, dash with Space, and survive all 11 rounds.
 
 ITCH_CONTROLS
-WASD / arrows move | Space dash | hold E cash-out | Esc pause | R restart | M mute
+WASD / arrows move | Space dash | hold E cash-out | Esc pause | R restart from pause/result | M mute
 
 ITCH_TAGS
 arcade, pixel art, 2D, singleplayer, Godot, game jam
