@@ -475,8 +475,9 @@ func _next_round_or_finish() -> void:
     status_time = 3.0
 
 func _required_bank() -> int:
-    if not balance_rows.is_empty():
-        return int(balance_rows[-1].get("debt", 250))
+    for row in balance_rows:
+        if int(row.get("round", 0)) == MAX_ROUNDS:
+            return int(row.get("debt", 250))
     return 250
 
 func _play_sfx(path: String) -> void:
