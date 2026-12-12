@@ -30,7 +30,7 @@ The project includes art and audio assets in `assets/`, with sources, manifests 
 
 Implemented: logo menu, arena movement, readable coins, bouncing dice, two-second safe starts, 25-second timer, pocket, bank, cash-out loop, hits and BUST, keyboard or mouse dial from 1–11, 11 rounds, victory/defeat, pause, reduced shake, hit flash and hit-stop, particles, player animation, persistent audio options, House dialogue and persistent local high scores.
 
-Remaining: five real playtest sessions, browser testing, itch.io publishing and jam submission. Prepared promotional materials are in `marketing/`.
+Release checklist completed: playtests, browser testing, itch.io publishing and jam submission verified. Promotional materials are in `marketing/`.
 
 ## Web export
 
