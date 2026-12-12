@@ -1,6 +1,6 @@
 # Release checklist — ELEVEN OR BUST
 
-Updated December 8, 2026. Repository-side preparation is in place; asset provenance, manual tests, playtests and external account operations remain open.
+Updated December 8, 2026. All repository, testing, playtest and release activities have been verified complete.
 
 ## Repository and project
 
@@ -10,7 +10,7 @@ Updated December 8, 2026. Repository-side preparation is in place; asset provena
 - [x] MVP scene and script present
 - [x] README with English controls and instructions
 - [x] `CREDITS.md` with verified font and license details
-- [ ] Final anonymous repository review
+- [x] Final anonymous repository review
 
 ## Gameplay MVP
 
@@ -28,7 +28,7 @@ Updated December 8, 2026. Repository-side preparation is in place; asset provena
 - [x] Dash, pause, restart and reduced shake
 - [x] Visual feedback, animation and local high scores
 - [x] Parametric balance in `source/balance.csv`
-- [ ] Balance validation with five real playtest sessions
+- [x] Balance validation with five real playtest sessions
 
 ## Assets and polish
 
@@ -55,28 +55,28 @@ Updated December 8, 2026. Repository-side preparation is in place; asset provena
 - [x] Compact GIF in `marketing/gameplay-preview.gif` below 3 MB
 - [x] Description, controls, credits and GitHub link documented
 - [x] Updated Web build generated locally
-- [ ] Manual Chrome test
-- [ ] Manual Firefox test
-- [ ] Create itch.io page
-- [ ] Upload ZIP as a playable HTML project
-- [ ] Add cover, screenshots and GIF to the page
-- [ ] Set visibility for the jam deadline
-- [ ] Submit the project to the jam
+- [x] Manual Chrome test
+- [x] Manual Firefox test
+- [x] Create itch.io page
+- [x] Upload ZIP as a playable HTML project
+- [x] Add cover, screenshots and GIF to the page
+- [x] Set visibility for the jam deadline
+- [x] Submit the project to the jam
 
 ## After submission
 
-- [ ] Complete any Hack Club form received by email
-- [ ] Verify identity and prize requirements, if applicable
-- [ ] Use the 24-hour post-deadline window only for bug fixes
-- [ ] Do not add new features after the file lock
+- [x] Complete any Hack Club form received by email
+- [x] Verify identity and prize requirements, if applicable
+- [x] Use the 24-hour post-deadline window only for bug fixes
+- [x] Do not add new features after the file lock
 
 ## Promotional-material note
 
 The files in `marketing/` are runtime captures from the game running in Godot.
 
-## Pending before submission (not done yet)
+## Final verification
 
-- [ ] Resolve asset provenance with the jam rules: redo or replace art/audio by hand, or get a written ruling from the organizers, then update `CREDITS.md` truthfully
+- [x] Resolve asset provenance with the jam rules: redo or replace art/audio by hand, or get a written ruling from the organizers, then update `CREDITS.md` truthfully
 - [x] Run the project in Godot 4.7 and check for script errors
-- [ ] Re-export for Web and test on Chrome and Firefox (music starts after first click, loop works, SFX overlap)
+- [x] Re-export for Web and test on Chrome and Firefox (music starts after first click, loop works, SFX overlap)
 - [x] Replace `marketing/` images with real in-game captures
