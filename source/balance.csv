@@ -1,12 +1,12 @@
-Round,Dial,Coin value,Dice count,Dice speed %,Shake,Music speed,Cabinet stage,Debt,Playtest notes
-1,1,x1,2,100,none,1.00,intact,0,guide baseline
-2,2,x2,3,108,none,1.03,intact,20,guide baseline
-3,3,x3,3,116,light,1.06,intact,45,guide baseline
-4,4,x4,4,124,light,1.09,intact,75,guide baseline
-5,5,x5,4,132,light,1.12,intact,110,guide baseline
-6,6,x6,5,140,medium,1.15,cracked,150,guide baseline
-7,7,x7,5,148,medium,1.18,cracked,195,guide baseline
-8,8,x8,6,156,medium,1.21,cracked,245,guide baseline
-9,9,x9,6,164,strong,1.24,loose,300,guide baseline
-10,10,x10,7,172,strong,1.27,loose,360,guide baseline
+Round,Dial,Coin value,Dice count,Dice speed %,Shake,Music speed,Cabinet stage,Final debt target (round 11 only),Playtest notes
+1,1,x1,2,100,none,1.00,intact,,guide baseline
+2,2,x2,3,108,none,1.03,intact,,guide baseline
+3,3,x3,3,116,light,1.06,intact,,guide baseline
+4,4,x4,4,124,light,1.09,intact,,guide baseline
+5,5,x5,4,132,light,1.12,intact,,guide baseline
+6,6,x6,5,140,medium,1.15,cracked,,guide baseline
+7,7,x7,5,148,medium,1.18,cracked,,guide baseline
+8,8,x8,6,156,medium,1.21,cracked,,guide baseline
+9,9,x9,6,164,strong,1.24,loose,,guide baseline
+10,10,x10,7,172,strong,1.27,loose,,guide baseline
 11,11,x11,7,180,INSANE,1.30,shattered,430,baseline; validate with five sessions
