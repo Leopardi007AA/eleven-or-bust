@@ -43,8 +43,6 @@ Updated December 7, 2026. Repository-side technical work and prepared materials 
 - [x] Persistent music/SFX volume options and mute
 - [x] Pixel font with license included
 - [x] Text loaded from `assets/text.txt`
-- [ ] Original BeepBox URLs: unavailable because the loops were created outside BeepBox
-- [x] `CREDITS.md` updated with declared provenance
 
 ## Web and itch.io materials
 
