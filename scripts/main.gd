@@ -645,7 +645,7 @@ func _draw_round() -> void:
         draw_texture_rect_region(PLAYER_RUN_TEX, Rect2(player - Vector2(16,16), Vector2(32,32)), Rect2(frame * 16, 0, 16, 16))
     else:
         draw_texture_rect(PLAYER_IDLE_TEX, Rect2(player - Vector2(16,16), Vector2(32,32)), false)
-    _draw_centered_text(Rect2(24, 495, 912, 32), "WASD/ARROWS MOVE   SPACE DASH   HOLD E CASH-OUT   ESC PAUSE   R RESTART   M MUTE", 9, Color("94a3b8"))
+    _draw_centered_text(Rect2(24, 495, 912, 32), "WASD/ARROWS MOVE   SPACE DASH   HOLD E CASH-OUT   ESC PAUSE   R RESTART PAUSE/RESULT   M MUTE", 9, Color("94a3b8"))
     if status_time > 0.0:
         _draw_wrapped_text(Rect2(240, 72, 480, 32), status_text, 12, Color("fef08a"), HORIZONTAL_ALIGNMENT_CENTER)
     if round_start_safe_time > 0.0:
