@@ -4,5 +4,4 @@ music_calm.ogg — about 71 seconds, loops
 music_mid.ogg — about 123 seconds, loops
 music_loud.ogg — about 71 seconds, loops
 
-BeepBox URLs: unavailable. These three loops were generated outside BeepBox, so no truthful BeepBox URL exists for them.
 The final OGG files (converted from the original WAV masters, Vorbis quality 3) are stored in assets/audio/music/.
