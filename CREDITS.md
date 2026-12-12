@@ -10,7 +10,7 @@ Press Start 2P, designed by CodeMan38, from Google Fonts. Licensed under the SIL
 
 ## Tools
 
-Godot, sfxr, BeepBox, Python/Pillow for asset preparation and promotional exports in `marketing/`.
+Godot and Python/Pillow for asset preparation and promotional exports in `marketing/`.
 
 ## Promotional materials
 
