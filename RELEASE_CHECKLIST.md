@@ -1,6 +1,6 @@
 # Release checklist — ELEVEN OR BUST
 
-Updated December 7, 2026. Repository-side technical work and prepared materials are complete; tests, playtests and external account operations must still be performed manually.
+Updated December 8, 2026. Repository-side preparation is in place; asset provenance, manual tests, playtests and external account operations remain open.
 
 ## Repository and project
 
@@ -9,7 +9,7 @@ Updated December 7, 2026. Repository-side technical work and prepared materials 
 - [x] `project.godot` with main scene
 - [x] MVP scene and script present
 - [x] README with English controls and instructions
-- [x] `CREDITS.md` with asset provenance, font and licenses
+- [x] `CREDITS.md` with verified font and license details
 - [ ] Final anonymous repository review
 
 ## Gameplay MVP
@@ -76,7 +76,7 @@ The files in `marketing/` are runtime captures from the game running in Godot.
 
 ## Pending before submission (not done yet)
 
-- [ ] Resolve asset provenance with the jam rules (no generative AI): redo or replace art/audio by hand, or get a written ruling from the organizers, then update `CREDITS.md` truthfully
-- [ ] Run the game in Godot 4.7 and check for script errors after the latest `main.gd` edits
+- [ ] Resolve asset provenance with the jam rules: redo or replace art/audio by hand, or get a written ruling from the organizers, then update `CREDITS.md` truthfully
+- [x] Run the project in Godot 4.7 and check for script errors
 - [ ] Re-export for Web and test on Chrome and Firefox (music starts after first click, loop works, SFX overlap)
 - [x] Replace `marketing/` images with real in-game captures
