@@ -1,7 +1,9 @@
 SFX manifest
+This file records runtime filenames and purposes only; creation method and provenance are not documented here.
+
 coin.wav — coin pickup
 hit.wav — die hit
- dash.wav — dash
+dash.wav — dash
 cashout_loop.wav — cash-out hold loop
 cashout_ok.wav — cash-out success
 dial_tick.wav — dial tick
