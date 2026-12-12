@@ -1,5 +1,7 @@
 SFX manifest
-This file records runtime filenames and purposes only; creation method and provenance are not documented here.
+Sound effects created with jsfxr (https://sfxr.me/).
+Music created with BeepBox (https://beepbox.co/).
+Audio loops trimmed and converted to OGG with Audacity (desktop) or FFmpeg (https://ffmpeg.org/).
 
 coin.wav — coin pickup
 hit.wav — die hit
